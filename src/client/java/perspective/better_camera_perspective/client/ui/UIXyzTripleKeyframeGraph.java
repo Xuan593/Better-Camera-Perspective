@@ -617,7 +617,24 @@ public class UIXyzTripleKeyframeGraph extends UIKeyframeGraph {
         int panelY = this.layoutTop;
         int panelH = area.y + area.h - panelY;
 
+        if (panelH <= 0) {
+            return;
+        }
+
+        this.keyframes.renderRuler(context);
         batcher.box(area.x, panelY, area.w, panelH, COLOR_PANEL);
+
+        int mult = this.keyframes.getXAxis().getMult();
+        int duration = this.keyframes.getDuration() / Math.max(1, mult);
+        int first = Math.max(0, (int) this.keyframes.fromGraphX(area.x) / Math.max(1, mult));
+
+        for (int i = first; i <= duration; i ++) {
+            int x = (int) this.keyframes.toGraphX(i * mult);
+
+            if (x >= area.x && x < area.ex()) {
+                batcher.box(x, panelY, 1, panelH, 0x14FFFFFF);
+            }
+        }
 
         for (int lane = 0; lane < LANE_COUNT; lane ++) {
             int top = this.laneTop[lane];
@@ -683,8 +700,14 @@ public class UIXyzTripleKeyframeGraph extends UIKeyframeGraph {
         int lastY = Integer.MIN_VALUE;
 
         for (int x = area.x; x < area.x + area.w; x += 2) {
-            XyzFrameData data = (XyzFrameData) this.sheet.channel.interpolate((float) this.keyframes.fromGraphX(x));
-            int y = (int) axis.to(valueOf(data, lane));
+            Object value = this.sheet.channel.interpolate((float) this.keyframes.fromGraphX(x));
+
+            if (!(value instanceof XyzFrameData)) {
+                lastY = Integer.MIN_VALUE;
+                continue;
+            }
+
+            int y = (int) axis.to(valueOf((XyzFrameData) value, lane));
 
             if (lastY != Integer.MIN_VALUE && y >= top && y < bottom && lastY >= top && lastY < bottom) {
                 context.batcher.box(x, y, 2, 1, color);
