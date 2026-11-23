@@ -4,7 +4,7 @@
 - 基线：BCP **V1.7.21-Alpha**
 - 对象：`Addon\bbs-posecurve-addon-3.1.2.jar`（58 个类，包 `bbsplus.example.bbsplus`）
 - 官方 Wiki：<https://www.yuque.com/mhmzh/bbs-wiki/ebl2cuwld5gbzx5i#A8WWA>（抓取被反爬拦截，语义以反编译为准）
-- 状态：**仅规划，未改代码、未改版本号**
+- 状态：**已实现（V1.7.22-Alpha 构造修正版）**；实现见 `UIXyzTripleKeyframeGraph` + `UIKeyframesXyzGraphMixin`，本文保留为设计依据
 
 ---
 
@@ -205,6 +205,14 @@ BBS 侧（本次核实）：
 
 - posecurve 一张图只认一种 sheet 颜色、轴数写死 `Vector3f ? 3 : 1`，天然出不了「三窗三色」
 - 三窗要各自独立的 `yAxis` 与视图记忆，就必须是三个独立实例；而 `UIKeyframeGraph` 的绘制区取自共享的 `UIKeyframes.graphArea`，本就不是为纵向堆叠设计的
+
+### 9.5 实现落点（2026-11-23 构造修正版）
+
+- 新增 `UIXyzTripleKeyframeGraph extends UIKeyframeGraph`：三套 `Scale`（`VERTICAL + inverse`）、三 lane 布局、独立滚轮缩放、可拖分隔条、按 lane 改写 `XyzFrameData` 单字段
+- 新增 `UIKeyframesXyzGraphMixin`：在 `UIKeyframes.editSheet(sheet)` 的 `TAIL` 判断 `sheet.channel.getFactory() == XyzFrameDataKeyframeFactory.INSTANCE`，是则替换私有字段 `currentGraph` 并 `resize()`
+- 「编辑」按钮恢复为原生 `embedView(keyframes)`，不再使用第一版独立面板 `UIXyzTripleCurvePanel`（已删除）
+- 单窗最小高度取 42px（比草案 60px 更适配窄窗口）；双击子窗标题栏 / 右键分隔条恢复等高
+- 第一版实机「三块纯色巨块」的根因不再复现：本版每个 lane 只有深色底板 + 曲线 + 关键帧方块，且不再隐藏左侧轨道列表
 - 结论：BCP 自建 `XyzTripleCurvePanel`（一个纵向容器）+ 三个 `XyzCurveLane`（单轴曲线道）
 
 ### 9.5 实现要点

@@ -569,6 +569,16 @@ public class UIXyzTripleKeyframeGraph extends UIKeyframeGraph {
 
     /* ================= 绘制 ================= */
 
+    @Override
+    public void postRender(UIContext context) {
+        // 阻断 posecurve 对 UIKeyframeGraph.postRender 的注入（其轨道列表 / 自动手柄工具只服务其自身图）
+    }
+
+    @Override
+    public void renderTopmostKeyframes(UIContext context) {
+        // 三窗的曲线与关键帧已在本类 render() 内绘制
+    }
+
     private String labelOf(int lane) {
         switch (lane) {
             case 0: return "游动 · 绝对";
