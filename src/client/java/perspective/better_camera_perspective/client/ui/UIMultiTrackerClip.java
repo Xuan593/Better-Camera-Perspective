@@ -94,7 +94,6 @@ public class UIMultiTrackerClip extends UIClip<MultiTrackerClientClip> {
             );
         this.keyframes.view.duration(() -> this.clip.duration.get());
         this.keyframes.setUndoId("multi_tracker_keyframes");
-
         this.edit = new UIButton(UIKeys.GENERAL_EDIT, b -> {
             this.editor.embedView(this.keyframes);
             this.keyframes.view.resetView();
