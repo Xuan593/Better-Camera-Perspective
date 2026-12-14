@@ -20,16 +20,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import perspective.better_camera_perspective.BBSAddonEntry;
 import perspective.better_camera_perspective.client.clips.MultiTrackerClientClip;
+import perspective.better_camera_perspective.clips.MultiSubtitleClip;
+import perspective.better_camera_perspective.client.ui.UIMultiSubtitleClip;
 import perspective.better_camera_perspective.client.ui.UIMultiTrackerClip;
 
 /**
  * BBS 附加包客户端入口（fabric.mod.json 的 "bbs-client-addon" 字段）。
  *
  * RegisterClipPanelsEvent 由 BBSModClient 在初始化时 post（此时 BBS 工厂必然已创建）：
- *   1. 用相同 Link id 注册客户端剪辑类 MultiTrackerClientClip（覆盖服务端类，供播放求值）；
- *   2. 注册该剪辑的 UI 面板（按运行时剪辑类匹配）。
+ *   1. 用相同 Link id 注册客户端剪辑类（多样追踪用 MultiTrackerClientClip 覆盖，多样字幕直接用 MultiSubtitleClip）；
+ *   2. 注册对应剪辑的 UI 面板（按运行时剪辑类匹配）。
  *
- * RegisterL10nEvent：注册本 mod 的语言文件（剪辑显示名「多样追踪」）。
+ * RegisterL10nEvent：注册本 mod 的语言文件（剪辑显示名「多样追踪」「多样字幕」）。
  */
 @Environment(EnvType.CLIENT)
 public class BBSClientAddonEntry implements BBSAddonMod {
@@ -53,8 +55,20 @@ public class BBSClientAddonEntry implements BBSAddonMod {
 
             event.register(MultiTrackerClientClip.class, UIMultiTrackerClip::new);
             LOGGER.info("[BCP] 「多样追踪」UI 面板 (UIMultiTrackerClip) 注册成功");
+
+            if (factory != null) {
+                factory.register(
+                    Link.bbs(BBSAddonEntry.MULTI_SUBTITLE_ID),
+                    MultiSubtitleClip.class,
+                    new ClipFactoryData(Icons.FONT, 0xFF4DD0E1)
+                );
+                LOGGER.info("[BCP] 「多样字幕」客户端剪辑类 (MultiSubtitleClip) 注册成功");
+            }
+
+            event.register(MultiSubtitleClip.class, UIMultiSubtitleClip::new);
+            LOGGER.info("[BCP] 「多样字幕」UI 面板 (UIMultiSubtitleClip) 注册成功");
         } catch (Exception e) {
-            LOGGER.error("[BCP] 「多样追踪」客户端注册失败", e);
+            LOGGER.error("[BCP] 客户端剪辑 / UI 面板注册失败", e);
         }
     }
 

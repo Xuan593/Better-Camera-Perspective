@@ -12,6 +12,7 @@ import mchorse.bbs_mod.utils.clips.Clip;
 import mchorse.bbs_mod.utils.factory.MapFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import perspective.better_camera_perspective.clips.MultiSubtitleClip;
 import perspective.better_camera_perspective.clips.MultiTrackerClip;
 import perspective.better_camera_perspective.data.XyzFrameDataKeyframeFactory;
 import perspective.better_camera_perspective.data.PhaseFrameDataKeyframeFactory;
@@ -25,6 +26,8 @@ import perspective.better_camera_perspective.data.PhaseFrameDataKeyframeFactory;
 public class BBSAddonEntry implements BBSAddonMod {
     public static final String MULTI_TRACKER_ID = "multi_tracker";
     public static final String MULTI_TRACKER_ICON_COLOR_HEX = "0xFFB74D";
+    public static final String MULTI_SUBTITLE_ID = "multi_subtitle";
+    public static final String MULTI_SUBTITLE_ICON_COLOR_HEX = "0xFF4DD0E1";
 
     private static final Logger LOGGER = LoggerFactory.getLogger("better_camera_perspective");
 
@@ -60,6 +63,13 @@ public class BBSAddonEntry implements BBSAddonMod {
                 new ClipFactoryData(Icons.USER, 0xFFB74D)
             );
             LOGGER.info("[BCP] 「多样追踪」剪辑 (MultiTrackerClip) 服务端注册成功");
+
+            factory.register(
+                Link.bbs(MULTI_SUBTITLE_ID),
+                MultiSubtitleClip.class,
+                new ClipFactoryData(Icons.FONT, 0xFF4DD0E1)
+            );
+            LOGGER.info("[BCP] 「多样字幕」剪辑 (MultiSubtitleClip) 服务端注册成功");
         } catch (Exception e) {
             LOGGER.error("[BCP] 注册「多样追踪」剪辑失败", e);
         }

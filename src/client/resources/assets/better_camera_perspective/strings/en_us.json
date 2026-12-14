@@ -1,5 +1,12 @@
 {
   "bbs.ui.camera.clips.bbs:multi_tracker": "Multi Tracker",
+  "bbs.ui.camera.clips.bbs:multi_subtitle": "Multi Subtitle",
+  "bbs.ui.camera.panels.subtitle_clip_title": "Clip title",
+  "bbs.ui.camera.panels.subtitle_text_color": "Text color",
+  "bbs.ui.camera.panels.subtitle_bg_color": "Background color",
+  "bbs.ui.camera.panels.subtitle_bg_offset": "Background offset",
+  "bbs.ui.camera.panels.subtitle_shadow_size": "Shadow distance",
+  "bbs.ui.camera.panels.subtitle_image_scale": "Image scale",
   "bbs.ui.camera.panels.axis_anchor": "Anchor",
   "bbs.ui.camera.panels.axis_phase": "Phase Tracker",
   "bbs.ui.camera.panels.xyz.relative": "Relative",

@@ -1,5 +1,12 @@
 {
   "bbs.ui.camera.clips.bbs:multi_tracker": "多样追踪",
+  "bbs.ui.camera.clips.bbs:multi_subtitle": "多样字幕",
+  "bbs.ui.camera.panels.subtitle_clip_title": "剪辑标题",
+  "bbs.ui.camera.panels.subtitle_text_color": "文本颜色",
+  "bbs.ui.camera.panels.subtitle_bg_color": "背景颜色",
+  "bbs.ui.camera.panels.subtitle_bg_offset": "背景偏移",
+  "bbs.ui.camera.panels.subtitle_shadow_size": "阴影距离",
+  "bbs.ui.camera.panels.subtitle_image_scale": "图像缩放",
   "bbs.ui.camera.panels.axis_anchor": "锚点",
   "bbs.ui.camera.panels.axis_phase": "相位追踪",
   "bbs.ui.camera.panels.xyz.relative": "相对值",
