@@ -11,6 +11,7 @@ import mchorse.bbs_mod.ui.film.clips.UISubtitleClip;
 import mchorse.bbs_mod.ui.film.replays.UIReplaysEditor;
 import mchorse.bbs_mod.ui.film.utils.keyframes.UIFilmKeyframes;
 import mchorse.bbs_mod.ui.framework.elements.UIElement;
+import mchorse.bbs_mod.ui.framework.elements.UISection;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIButton;
 import mchorse.bbs_mod.ui.framework.elements.input.items.FoldState;
 import mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeEditor;
@@ -71,7 +72,7 @@ public class UIMultiSubtitleClip extends UISubtitleClip {
         this.keyframes.view.duration(() -> this.clip.duration.get());
         this.keyframes.setUndoId("multi_subtitle_keyframes");
 
-        this.edit = new UIButton(UIKeys.CAMERA_PANELS_EDIT_KEYFRAMES, b -> {
+        this.edit = new UIButton(UIKeys.GENERAL_EDIT, b -> {
             this.editor.embedView(this.keyframes);
             this.keyframes.view.resetView();
             this.keyframes.view.getGraph().clearSelection();
@@ -83,13 +84,19 @@ public class UIMultiSubtitleClip extends UISubtitleClip {
     protected void registerPanels() {
         super.registerPanels();
 
-        // 原生「文本」Section 是字幕面板的第一个业务节；把编辑入口插到它前面，
-        // 使按钮位于包络之后、文本/颜色/阴影之前，与原字幕截图位置一致。
+        // 原生「文本」Section 是字幕面板的第一个业务节。UIColor 的父级是 UISection.fields
+        // 容器，必须再取一级才是 panels 的直接子 Section；否则 addBefore 找不到目标，
+        // 会静默失败并导致整节「关键帧 / 编辑」按钮消失。
         UIElement target = this.color.getParent();
         if (target != null) {
-            this.panels.addBefore(target, this.section(UIKeys.CAMERA_PANELS_EDIT_KEYFRAMES, this.edit));
+            target = target.getParent();
+        }
+
+        UISection keyframesSection = this.section(UIKeys.CAMERA_PANELS_KEYFRAMES, this.edit);
+        if (target != null) {
+            this.panels.addBefore(target, keyframesSection);
         } else {
-            this.panels.add(this.section(UIKeys.CAMERA_PANELS_EDIT_KEYFRAMES, this.edit));
+            this.panels.add(keyframesSection);
         }
     }
 
