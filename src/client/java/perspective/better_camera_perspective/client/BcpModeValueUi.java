@@ -33,15 +33,6 @@ public class BcpModeValueUi {
     private static final Logger LOGGER = LoggerFactory.getLogger("better_camera_perspective_client");
     private static boolean registered = false;
 
-    /** 从设置读取按钮宽度（默认 87px） */
-    private static int getButtonWidth() {
-        try {
-            return BcpClipProcessing.getButtonWidth();
-        } catch (Exception e) {
-            return 87;
-        }
-    }
-
     public static void register() {
         if (registered) return;
         try {
@@ -72,7 +63,7 @@ public class BcpModeValueUi {
                     // if (!tooltipText.equals(tooltipKey)) {
                     //     btn.tooltip(tooltipText);
                     // }
-                    btn.relative(buttons).w(getButtonWidth()).h(20);
+                    btn.relative(buttons).w(87).h(20);
                     buttons.add(btn);
                     btnList.add(btn);
                 }
