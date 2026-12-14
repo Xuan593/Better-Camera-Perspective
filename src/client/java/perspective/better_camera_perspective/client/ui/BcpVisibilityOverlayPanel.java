@@ -126,7 +126,8 @@ public class BcpVisibilityOverlayPanel extends UIOverlayPanel {
 
         boolean dynamic = BcpClipProcessing.getVisibilityLayoutMode() != BcpClipProcessing.LAYOUT_STATIC_IDX;
 
-        for (VisGroup group : groups) {
+        for (int i = 0; i < groups.size(); i++) {
+            VisGroup group = groups.get(i);
             if (dynamic) {
                 // 稳定排序：可见项保持原注册顺序，隐藏项沉到本组末尾；重新打开即回到原位
                 group.keys.sort((a, b) -> Boolean.compare(
@@ -138,6 +139,11 @@ public class BcpVisibilityOverlayPanel extends UIOverlayPanel {
                 group.label, group.color,
                 group.label.equals(group.fullName) ? null : group.fullName);
             header.relative(this.scroll).w(1.0F).h(HEADER_H);
+            if (i > 0) {
+                UIElement spacer = new UIElement();
+                spacer.relative(this.scroll).w(1.0F).h(4);
+                this.scroll.add(spacer);
+            }
             this.scroll.add(header);
 
             UIElement grid = new UIElement();
