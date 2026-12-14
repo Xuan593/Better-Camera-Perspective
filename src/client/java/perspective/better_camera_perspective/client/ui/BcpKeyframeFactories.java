@@ -11,7 +11,7 @@ import net.fabricmc.api.Environment;
  *
  * 与 BBS 的 UIKeyframeFactory.PROPERTIES 静态注册表分离，避免 x/y/z 通道 id
  * 在 BBS 其他模块（ReplayKeyframes / FormProperties 等）中全局污染：
- * 只有多样追踪剪辑的关键帧编辑器（由 UIKeyframeFactoryMixin 识别）才会查本表。
+ * 只有「多样追踪」/「多样字幕」剪辑的关键帧编辑器（由 UIKeyframeFactoryMixin 识别）才会查本表。
  */
 @Environment(EnvType.CLIENT)
 public class BcpKeyframeFactories {
@@ -33,6 +33,8 @@ public class BcpKeyframeFactories {
         PROPERTIES.put("roll", (kf, ed) -> new UIAngleKeyframeFactory(kf, ed));
         // 相位追踪轴：每帧独立开关 + 朝向跟随强度（V1.6.1-Alpha）
         PROPERTIES.put("phase", (kf, ed) -> new UIPhaseKeyframeFactory(kf, ed));
+        // 多样字幕字体轨：LINK 类型但需要字体选择器，而非纹理选择器（V1.8.0-Alpha）
+        PROPERTIES.put("subtitle_font", (kf, ed) -> new UIFontLinkKeyframeFactory(kf, ed));
     }
 
     public static UIKeyframeFactory.IUIKeyframeFactoryFactory get(String name) {

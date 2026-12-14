@@ -17,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import perspective.better_camera_perspective.client.clips.MultiTrackerClientClip;
 import perspective.better_camera_perspective.client.ui.BcpKeyframeFactories;
+import perspective.better_camera_perspective.clips.MultiSubtitleClip;
 
 /**
  * v1.0：接管 UIKeyframeFactory.getPropertyFactory 的属性工厂匹配。
@@ -43,7 +44,10 @@ public class UIKeyframeFactoryMixin {
         }
 
         // 多样追踪剪辑编辑器：按 BCP 专用注册表匹配（x/y/z → 双值联动工厂）
-        if (editor instanceof UIFilmKeyframes film && film.editor != null && film.editor.getClip() instanceof MultiTrackerClientClip) {
+        // 多样字幕编辑器：字体轨需要字体选择器，其余通道回退 BBS 默认 LINK 工厂
+        if (editor instanceof UIFilmKeyframes film && film.editor != null
+            && (film.editor.getClip() instanceof MultiTrackerClientClip
+                || film.editor.getClip() instanceof MultiSubtitleClip)) {
             cir.setReturnValue(BcpKeyframeFactories.get(StringUtils.fileName(sheet.channel.getId())));
             return;
         }

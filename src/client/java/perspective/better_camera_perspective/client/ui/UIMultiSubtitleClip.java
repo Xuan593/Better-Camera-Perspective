@@ -64,6 +64,8 @@ public class UIMultiSubtitleClip extends UISubtitleClip {
     protected void registerUI() {
         super.registerUI();
 
+        BcpKeyframeFactories.register();
+
         this.keyframes = new UIKeyframeEditor(consumer -> new UIFilmKeyframes(this.editor, consumer));
         this.keyframes.view.rulerRenderer(context -> UIReplaysEditor.renderRuler(
             context, this.keyframes.view, (UIClipsPanel) this.editor,
