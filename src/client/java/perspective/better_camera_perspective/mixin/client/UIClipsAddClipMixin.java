@@ -26,11 +26,15 @@ import perspective.better_camera_perspective.client.BcpClipProcessing;
 import perspective.better_camera_perspective.client.BcpPovTrackTranslator;
 import perspective.better_camera_perspective.client.BcpVisibility;
 import perspective.better_camera_perspective.client.ui.BcpAdaptiveClipMenu;
-import perspective.better_camera_perspective.client.ui.BcpCategorizedClipMenu;
+import perspective.better_camera_perspective.client.ui.BcpClipOrigin;
+import perspective.better_camera_perspective.client.ui.BcpGroupedClipMenu;
 import perspective.better_camera_perspective.client.ui.ClipCategory;
+import perspective.better_camera_perspective.client.ui.ClipGroup;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** 接管右键添加剪辑菜单：插入「可视性设置」项、按可见性过滤、按可视化模式换菜单；关闭时清掉预览白框 */
 @Environment(EnvType.CLIENT)
@@ -62,8 +66,10 @@ public class UIClipsAddClipMixin {
                 () -> BcpVisibility.openVisibilityPanel(context, this.factory)
             );
 
+            int mode = BcpClipProcessing.getClipMenuLayoutMode();
             List<ContextAction> clipActions = new ArrayList<>();
-            List<String> clipKeys = new ArrayList<>();
+            Map<String, ClipGroup> groups = mode == BcpClipProcessing.LAYOUT_OVERRIDE_IDX
+                ? new LinkedHashMap<>() : null;
             for (Link key : this.factory.getKeys()) {
                 if (!BcpVisibility.isClipVisible(this.factory, key)) {
                     continue;
@@ -76,21 +82,37 @@ public class UIClipsAddClipMixin {
                     ? new ColorfulContextAction(data.icon, nameKey, run, data.color)
                     : new ContextAction(data.icon, nameKey, run);
                 clipActions.add(action);
-                clipKeys.add(key.toString());
+
+                if (groups == null) {
+                    continue;
+                }
+                // V1.8.0-Alpha：按剪辑实现类的 CodeSource 判断来源，BBS 自带进原版三组，其余按模组分组
+                BcpClipOrigin.Origin origin = BcpClipOrigin.of(this.factory, key);
+                ClipGroup group;
+                if (origin.nativeBbs) {
+                    int category = ClipCategory.ofNative(key.toString());
+                    String id = "native:" + category;
+                    group = groups.get(id);
+                    if (group == null) {
+                        String label = L10n.lang(ClipCategory.labelKey(category)).get();
+                        group = new ClipGroup(id, label, label, BcpClipOrigin.NATIVE_COLOR, true);
+                        groups.put(id, group);
+                    }
+                } else {
+                    String id = "mod:" + origin.modId;
+                    group = groups.get(id);
+                    if (group == null) {
+                        group = new ClipGroup(id, origin.shortName, origin.fullName, origin.color, false);
+                        groups.put(id, group);
+                    }
+                }
+                group.actions.add(action);
             }
 
-            int mode = BcpClipProcessing.getClipMenuLayoutMode();
             if (mode == BcpClipProcessing.LAYOUT_OVERRIDE_IDX) {
-                // 「覆盖」模式：参考 FS2.8 的三列分类菜单（搜索框 + 覆盖/修改器/杂项）
-                List<ContextAction> all = new ArrayList<>();
-                all.add(visibilityAction);
-                int[] categories = new int[1 + clipActions.size()];
-                categories[0] = ClipCategory.COVER;
-                for (int i = 0; i < clipActions.size(); i++) {
-                    categories[i + 1] = ClipCategory.of(clipKeys.get(i));
-                }
-                all.addAll(clipActions);
-                BcpCategorizedClipMenu menu = new BcpCategorizedClipMenu(all, categories);
+                // 「分组」模式：搜索框 + 可视性设置行 + 纵向分组滚动区（原版三组同色，外来组按模组取色）
+                BcpGroupedClipMenu menu = new BcpGroupedClipMenu(
+                    BcpGroupedClipMenu.sort(new ArrayList<>(groups.values())), visibilityAction);
                 context.replaceContextMenu(menu);
                 menu.getEvents().register(UIRemovedEvent.class, (e) -> this.addPreview = null);
             } else {

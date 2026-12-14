@@ -4,9 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 /**
- * v1.5-Alpha：预新建剪辑分类（覆盖 / 修改器 / 杂项），参考 FS2.8 的三列分类布局。
+ * V1.8.0-Alpha：原版（BBS 自带）剪辑的三组分类。
  *
- * 按剪辑注册 key（如 bbs:translate）映射分类；未识别的剪辑统一归「杂项」兜底。
+ * 「分组」模式下只对来源为 bbs 的剪辑调用本类；外来剪辑按来源模组分组，
+ * 因此这里不再包含 multi_tracker / multi_subtitle 等 BCP 剪辑。
  */
 @Environment(EnvType.CLIENT)
 public final class ClipCategory {
@@ -14,10 +15,16 @@ public final class ClipCategory {
     public static final int MODIFIER = 1;
     public static final int MISC = 2;
 
+    public static final String[] LABEL_KEYS = {
+        "bbs.ui.camera.clip_category.cover",
+        "bbs.ui.camera.clip_category.modifier",
+        "bbs.ui.camera.clip_category.misc"
+    };
+
     private ClipCategory() {
     }
 
-    public static int of(String key) {
+    public static int ofNative(String key) {
         String t = key;
         int i = t.indexOf(':');
         if (i >= 0) {
@@ -29,7 +36,6 @@ public final class ClipCategory {
             case "keyframe":
             case "tracker":
             case "spline":
-            case "multi_tracker":
             case "follow":
             case "idle":
                 return COVER;
@@ -42,10 +48,13 @@ public final class ClipCategory {
             case "look":
             case "orbit":
             case "dolly_zoom":
-            case "cinematic":
                 return MODIFIER;
             default:
                 return MISC;
         }
+    }
+
+    public static String labelKey(int category) {
+        return LABEL_KEYS[category < 0 || category > 2 ? MISC : category];
     }
 }
