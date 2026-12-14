@@ -32,6 +32,7 @@
   "bbs.ui.camera.clip_category.other": "Other",
   "bbs.ui.camera.no_match": "No matching clips",
   "bbs.ui.camera.group_hint": "Drag to move · corner to resize",
+  "bbs.ui.camera.group_title": "Clips",
   "bbs.ui.camera.group_drag": "Drag to move",
   "bbs.ui.camera.group_resize": "Drag to resize",
   "conflict_features.config.title": "Camera Editor Settings",

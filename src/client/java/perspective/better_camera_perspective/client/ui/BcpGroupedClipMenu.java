@@ -41,12 +41,12 @@ public class BcpGroupedClipMenu extends UIContextMenu {
     public static final int COLUMNS = 3;
     public static final int PADDING = 4;
     public static final int SEARCH_H = 18;
-    public static final int HANDLE_H = 14;
+    public static final int HANDLE_H = 18;
     public static final int HEADER_H = 16;
     public static final int GROUP_GAP = 6;
     public static final int SCROLLBAR_W = 6;
     public static final int MAX_CONTENT_H = 236;
-    public static final int RESIZE_GRIP = 10;
+    public static final int RESIZE_GRIP = 14;
 
     public static final int CONTENT_W = COLUMNS * DEFAULT_CELL_WIDTH + (COLUMNS - 1) * CELL_GAP;
     public static final int MENU_W = CONTENT_W + PADDING * 2 + SCROLLBAR_W;
@@ -84,6 +84,7 @@ public class BcpGroupedClipMenu extends UIContextMenu {
         this.search.placeholder(L10n.lang("bbs.ui.camera.search"));
         this.search.delayedInput();
         this.search.background(true);
+        this.search.relative(this);
         this.add(this.search);
 
         this.scroll = new UIScrollView();
@@ -93,6 +94,7 @@ public class BcpGroupedClipMenu extends UIContextMenu {
         this.moveHandle = new UIDraggable(this::dragMove)
             .reference(() -> new Vector2i(this.area.x, this.area.y))
             .rendering(this::renderMoveHandle);
+        this.moveHandle.relative(this);
         this.moveHandle.tooltip(L10n.lang("bbs.ui.camera.group_drag"), Direction.LEFT);
         this.add(this.moveHandle);
 
@@ -100,6 +102,7 @@ public class BcpGroupedClipMenu extends UIContextMenu {
             .reference(() -> new Vector2i(this.area.w, this.area.h))
             .rendering(this::renderResizeHandle)
             .cursors(GLFW.GLFW_RESIZE_NWSE_CURSOR, GLFW.GLFW_RESIZE_NWSE_CURSOR);
+        this.resizeHandle.relative(this);
         this.resizeHandle.tooltip(L10n.lang("bbs.ui.camera.group_resize"), Direction.LEFT);
         this.add(this.resizeHandle);
 
@@ -325,25 +328,32 @@ public class BcpGroupedClipMenu extends UIContextMenu {
 
     private void renderMoveHandle(UIContext context) {
         Area area = this.area;
-        int color = area.isInside(context) ? 0xFFB0BEC5 : 0xFF757575;
+        boolean hover = area.isInside(context);
+        int color = hover ? 0xFFB0BEC5 : 0xFF757575;
         int x = area.x + 6;
         int y = area.y + area.h / 2;
 
-        context.batcher.box(x, y - 4, x + 12, y - 3, color);
-        context.batcher.box(x, y - 1, x + 9, y, color);
-        context.batcher.box(x, y + 2, x + 6, y + 3, color);
+        context.batcher.box(x, y - 4, x + 10, y - 3, color);
+        context.batcher.box(x, y - 1, x + 7, y, color);
+        context.batcher.box(x, y + 2, x + 4, y + 3, color);
 
         FontRenderer font = context.batcher.getFont();
+        int textY = area.y + (area.h - font.getHeight()) / 2 + 1;
+        String title = L10n.lang("bbs.ui.camera.group_title").get();
+        context.batcher.text(font.limitToWidth(title, Math.max(0, area.w - 30)), x + 16, textY, color);
+
         String hint = L10n.lang("bbs.ui.camera.group_hint").get();
-        String fit = font.limitToWidth(hint, Math.max(0, area.w - 34));
-        context.batcher.text(fit, area.ex() - 8 - font.getWidth(fit),
-            area.y + (area.h - font.getHeight()) / 2 + 1, 0xFF7A7A7A);
+        int hintWidth = area.w - 30 - font.getWidth(title) - 12;
+        if (hintWidth > 24) {
+            String fit = font.limitToWidth(hint, hintWidth);
+            context.batcher.text(fit, area.ex() - 6 - font.getWidth(fit), textY, 0xFF7A7A7A);
+        }
     }
 
     private void renderResizeHandle(UIContext context) {
         int color = this.area.isInside(context) ? 0xFFB0BEC5 : 0xFF757575;
 
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             int x = this.area.ex() - 3 - i * 3;
             int y = this.area.ey() - 3 - i * 3;
             context.batcher.box(x - 2, y - 2, x, y, color);
