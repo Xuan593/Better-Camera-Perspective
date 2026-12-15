@@ -5,9 +5,8 @@ import mchorse.bbs_mod.l10n.keys.IKey;
 import mchorse.bbs_mod.settings.ui.UIValueMap;
 import mchorse.bbs_mod.ui.framework.elements.UIElement;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIButton;
-import mchorse.bbs_mod.ui.framework.elements.utils.Batcher2D;
-import mchorse.bbs_mod.ui.framework.elements.utils.FontRenderer;
 import mchorse.bbs_mod.ui.framework.elements.utils.UILabel;
+import mchorse.bbs_mod.ui.utils.resizers.layout.GridResizer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.slf4j.Logger;
@@ -36,21 +35,6 @@ public class BcpModeValueUi {
     private static final Logger LOGGER = LoggerFactory.getLogger("better_camera_perspective_client");
     private static boolean registered = false;
 
-    /**
-     * 选项按钮改为固定「自适应」状态（设置项本身不再显示在设置页）：
-     * 宽度 = 当前语言文本的实际渲染宽度 + 左右留白；字体尚未就绪时退回 87px。
-     */
-    private static int adaptiveWidth(IKey label) {
-        try {
-            FontRenderer font = Batcher2D.getDefaultTextRenderer();
-            if (font != null) {
-                return Math.max(48, font.getWidth(label.get()) + 14);
-            }
-        } catch (Throwable ignored) {
-        }
-        return 87;
-    }
-
     public static void register() {
         if (registered) return;
         try {
@@ -63,10 +47,16 @@ public class BcpModeValueUi {
                 wrapper.add(caption);
 
                 UIElement buttons = new UIElement();
-                buttons.row(2);
 
                 List<UIButton> btnList = new ArrayList<>();
                 List<String> modes = value.getModes();
+                boolean adaptive = BcpClipProcessing.isAdaptiveButtonSize();
+                if (adaptive) {
+                    // [自适应]：按钮均分整行可用宽度，随设置页宽度变化
+                    GridResizer.apply(buttons, 2).items(modes.size());
+                } else {
+                    buttons.row(2);
+                }
                 for (int i = 0; i < modes.size(); i++) {
                     final int idx = i;
                     IKey modeLabel = L10n.lang(value.getLabelPrefix() + "." + modes.get(i));
@@ -82,7 +72,7 @@ public class BcpModeValueUi {
                     // if (!tooltipText.equals(tooltipKey)) {
                     //     btn.tooltip(tooltipText);
                     // }
-                    btn.relative(buttons).w(adaptiveWidth(modeLabel)).h(20);
+                    btn.relative(buttons).w(adaptive ? 1.0F : 87).h(20);
                     buttons.add(btn);
                     btnList.add(btn);
                 }

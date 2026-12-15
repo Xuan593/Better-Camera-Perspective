@@ -34,6 +34,8 @@ public class BcpConflictSettingsModule {
                     BcpKeyframeProcessing.registerValues(builder);
                 }
             );
+            /* 配置读盘已完成，此时再强制隐藏设置项为 [自适应]，避免被旧配置里的 default 覆盖 */
+            BcpClipProcessing.forceAdaptiveButtonSize();
         } catch (Exception e) {
             LOGGER.error("[BCP] 设置页「摄像机编辑设置」注册失败", e);
         }
