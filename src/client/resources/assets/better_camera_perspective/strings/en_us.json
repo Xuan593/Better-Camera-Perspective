@@ -58,5 +58,22 @@
   "conflict_features.config.keyframe_processing.keyframe_expand.default": "[Default]",
   "conflict_features.config.keyframe_processing.keyframe_expand.original": "[Original]",
   "conflict_features.config.past_logs.title": "Past Logs",
-  "conflict_features.config.past_logs.tooltip": "Version history (.md, newest to oldest)"
+  "conflict_features.config.past_logs.tooltip": "Version history (.md, newest to oldest)",
+  "bbs.ui.camera.panels.subtitle_text_glow": "Text glow",
+  "bbs.ui.camera.panels.subtitle_text_glow_follow": "Follow",
+  "bbs.ui.camera.panels.subtitle_text_glow_custom": "Custom",
+  "bbs.ui.camera.panels.subtitle_text_glow_follow_hint": "Glow color follows text color",
+  "bbs.ui.camera.panels.subtitle_glow_enable": "Enable glow",
+  "bbs.ui.camera.panels.subtitle_glow_type": "Glow type",
+  "bbs.ui.camera.panels.subtitle_gradient": "Two-color gradient",
+  "bbs.ui.camera.panels.subtitle_gradient_1": "Gradient 1",
+  "bbs.ui.camera.panels.subtitle_gradient_2": "Gradient 2",
+  "bbs.ui.camera.panels.subtitle_gradient_direction": "Direction",
+  "bbs.ui.camera.panels.subtitle_gradient_horizontal": "Horizontal",
+  "bbs.ui.camera.panels.subtitle_gradient_vertical": "Vertical",
+  "bbs.ui.camera.panels.subtitle_glow_outward": "Outward glow",
+  "bbs.ui.camera.panels.subtitle_glow_inward": "Inward glow",
+  "bbs.ui.camera.panels.subtitle_glow_inward_outward": "Inner + outer glow",
+  "bbs.ui.camera.panels.subtitle_glow_intensity": "Glow intensity",
+  "bbs.ui.camera.panels.subtitle_glow_range": "Glow range"
 }

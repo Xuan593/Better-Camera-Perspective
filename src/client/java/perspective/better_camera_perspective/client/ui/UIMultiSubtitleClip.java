@@ -22,6 +22,8 @@ import mchorse.bbs_mod.utils.keyframes.KeyframeChannel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import perspective.better_camera_perspective.clips.MultiSubtitleClip;
+import perspective.better_camera_perspective.data.TextColorFrame;
+import perspective.better_camera_perspective.data.TextGlowFrame;
 
 import java.util.function.Supplier;
 
@@ -34,7 +36,7 @@ import java.util.function.Supplier;
  * 点击入口后，BBS 原生关键帧视图接管：
  *   - 一级 Section：文本 / 字体 / 摆放 / 背景 / 阴影 / 图像；
  *   - 「摆放」下 4 个二级组头：位置 / 偏移 / 锚点 / 缩放；
- *   - 共 20 条叶子轨道；组头只负责折叠，不产生关键帧。
+ *   - 共 22 条叶子轨道；组头只负责折叠，不产生关键帧。
  *
  * 原生 Section + parent/children 折叠由 UIKeyframeDopeSheet 直接支持，无需额外 mixin。
  */
@@ -121,16 +123,19 @@ public class UIMultiSubtitleClip extends UISubtitleClip {
     private void buildSheets(MultiSubtitleClip clip) {
         Placement placement = (Placement) clip.placement.get();
 
-        /* 1. 文本：剪辑标题 / 文本颜色 / 文字阴影 */
+        /* 1. 文本：剪辑标题 / 文本颜色 / 文字阴影 / 文本发光 */
         UIKeyframeSheet.Section text = section("subtitle_text", UIKeys.CAMERA_PANELS_SUBTITLE_TEXT, COLOR_TEXT);
         addLeaf(text, null, "subtitle_label",
             L10n.lang("bbs.ui.camera.panels.subtitle_clip_title"), clip.label, () -> clip.title.get());
         addLeaf(text, null, "subtitle_text_color",
             L10n.lang("bbs.ui.camera.panels.subtitle_text_color"), clip.textColor,
-            () -> Color.rgba(clip.color.get()));
+            () -> TextColorFrame.fromLegacy(clip.color.get()));
         addLeaf(text, null, "subtitle_text_shadow",
             UIKeys.CAMERA_PANELS_SUBTITLE_TEXT_SHADOW, clip.textShadowChannel,
             () -> clip.textShadow.get());
+        addLeaf(text, null, "subtitle_text_glow",
+            L10n.lang("bbs.ui.camera.panels.subtitle_text_glow"), clip.textGlow,
+            () -> TextGlowFrame.defaults());
 
         /* 2. 字体：字体 / 字号 */
         UIKeyframeSheet.Section font = section("subtitle_font", UIKeys.CAMERA_PANELS_SUBTITLE_FONT, COLOR_FONT);

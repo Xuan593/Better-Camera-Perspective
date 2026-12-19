@@ -17,7 +17,9 @@
     "UIKeyframeSheetPovLocalizerMixin",
     "UIClipsPovDisplayNameMixin",
     "UIClipsDeselectMixin",
-    "StringKeyMixin"
+    "StringKeyMixin",
+    "SubtitleMixin",
+    "UISubtitleRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

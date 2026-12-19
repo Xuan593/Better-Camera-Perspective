@@ -16,6 +16,8 @@ import perspective.better_camera_perspective.clips.MultiSubtitleClip;
 import perspective.better_camera_perspective.clips.MultiTrackerClip;
 import perspective.better_camera_perspective.data.XyzFrameDataKeyframeFactory;
 import perspective.better_camera_perspective.data.PhaseFrameDataKeyframeFactory;
+import perspective.better_camera_perspective.data.TextColorFrameKeyframeFactory;
+import perspective.better_camera_perspective.data.TextGlowFrameKeyframeFactory;
 
 /**
  * BBS 附加包服务端入口（fabric.mod.json 的 "bbs-addon" 字段）。
@@ -44,8 +46,11 @@ public class BBSAddonEntry implements BBSAddonMod {
     public void onRegisterKeyframeFactories(RegisterKeyframeFactoriesEvent event) {
         event.register(XyzFrameDataKeyframeFactory.TYPE, XyzFrameDataKeyframeFactory.INSTANCE);
         event.register(PhaseFrameDataKeyframeFactory.TYPE, PhaseFrameDataKeyframeFactory.INSTANCE);
-        LOGGER.info("[BCP] XyzFrameData / PhaseFrameData 关键帧工厂已注册（type={} / {}）",
-            XyzFrameDataKeyframeFactory.TYPE, PhaseFrameDataKeyframeFactory.TYPE);
+        event.register(TextColorFrameKeyframeFactory.TYPE, TextColorFrameKeyframeFactory.INSTANCE);
+        event.register(TextGlowFrameKeyframeFactory.TYPE, TextGlowFrameKeyframeFactory.INSTANCE);
+        LOGGER.info("[BCP] XyzFrameData / PhaseFrameData / TextColorFrame / TextGlowFrame 关键帧工厂已注册（type={} / {} / {} / {}）",
+            XyzFrameDataKeyframeFactory.TYPE, PhaseFrameDataKeyframeFactory.TYPE,
+            TextColorFrameKeyframeFactory.TYPE, TextGlowFrameKeyframeFactory.TYPE);
     }
 
     @Subscribe

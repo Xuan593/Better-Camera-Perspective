@@ -35,6 +35,10 @@ public class BcpKeyframeFactories {
         PROPERTIES.put("phase", (kf, ed) -> new UIPhaseKeyframeFactory(kf, ed));
         // 多样字幕字体轨：LINK 类型但需要字体选择器，而非纹理选择器（V1.8.0-Alpha）
         PROPERTIES.put("subtitle_font", (kf, ed) -> new UIFontLinkKeyframeFactory(kf, ed));
+        // 多样字幕文本颜色轨：单色 / 双色渐变（水平 / 垂直）帧值面板（V1.8.1-Alpha）
+        PROPERTIES.put("subtitle_text_color", (kf, ed) -> new UITextColorKeyframeFactory(kf, ed));
+        // 多样字幕文本发光轨：开关 / 跟随或自定义颜色与渐变 / 发光类型 / 强度 / 范围帧值面板（V1.8.1-Alpha）
+        PROPERTIES.put("subtitle_text_glow", (kf, ed) -> new UITextGlowKeyframeFactory(kf, ed));
     }
 
     public static UIKeyframeFactory.IUIKeyframeFactoryFactory get(String name) {

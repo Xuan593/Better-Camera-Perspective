@@ -91,5 +91,22 @@
   "conflict_features.config.conflict_detection.disguise_selection.cubed_first": "Cubed优先",
   "conflict_features.config.conflict_detection.disguise_selection.cubed_first.tooltip": "使用 Cubed 的伪装选取功能",
   "conflict_features.config.conflict_detection.disguise_selection.bcp_first": "BCP优先",
-  "conflict_features.config.conflict_detection.disguise_selection.bcp_first.tooltip": "使用 BCP 的伪装选取功能"
+  "conflict_features.config.conflict_detection.disguise_selection.bcp_first.tooltip": "使用 BCP 的伪装选取功能",
+  "bbs.ui.camera.panels.subtitle_text_glow": "文本发光",
+  "bbs.ui.camera.panels.subtitle_text_glow_follow": "跟随",
+  "bbs.ui.camera.panels.subtitle_text_glow_custom": "自定义",
+  "bbs.ui.camera.panels.subtitle_text_glow_follow_hint": "发光色跟随文本颜色",
+  "bbs.ui.camera.panels.subtitle_glow_enable": "启用发光",
+  "bbs.ui.camera.panels.subtitle_glow_type": "发光类型",
+  "bbs.ui.camera.panels.subtitle_gradient": "双色渐变",
+  "bbs.ui.camera.panels.subtitle_gradient_1": "渐变1",
+  "bbs.ui.camera.panels.subtitle_gradient_2": "渐变2",
+  "bbs.ui.camera.panels.subtitle_gradient_direction": "方向",
+  "bbs.ui.camera.panels.subtitle_gradient_horizontal": "水平渐变",
+  "bbs.ui.camera.panels.subtitle_gradient_vertical": "垂直渐变",
+  "bbs.ui.camera.panels.subtitle_glow_outward": "向外发光",
+  "bbs.ui.camera.panels.subtitle_glow_inward": "向内发光",
+  "bbs.ui.camera.panels.subtitle_glow_inward_outward": "内外都发光",
+  "bbs.ui.camera.panels.subtitle_glow_intensity": "发光强度",
+  "bbs.ui.camera.panels.subtitle_glow_range": "发光范围"
 }

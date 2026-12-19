@@ -1,0 +1,423 @@
+META	sha256=69af972c7bc2730459d8b02cc0d89805962400817b54dc0ab6cef0b945f31fb5
+H1	§l往期日志 — Better camera perspective
+QUOTE	§7整合自 V1.8.0-Alpha ~ v0.1 各版本日志，按版本次级 → 最旧排列。
+QUOTE	§7当前正式版 V1.8.0 见§b当期日志.md§r§7；使用说明见 §b使用说明.md§r§7。
+H2	§6§lV1.8.0-Alpha（2026-12-14 初版 / 12-15 修订）【转正前实验线】
+LI	1	新增「多样字幕」剪辑：20 条关键帧通道、6 组二级轨道树、「关键帧 → 编辑」入口；字体关键帧改为专用字体选择器
+LI	1	预新建剪辑「覆盖」→「分组」：按来源模组自动分组（BBS 原版三组同色，Cubed → BCP → 其他），修复 9 个剪辑落入「其他」；分组菜单支持拖动 / 缩放
+LI	1	摄像机编辑器「可视性设置」按来源模组分组（BBS → Cubed → BCP → 其他），动态 / 静态改为组内语义，POV 面板保持原样
+LI	1	设置页隐藏「应用选项尺寸」，§bbutton_size§r§r 保留并强制 §bdynamic§r§r；选项按钮最终改为 §bGridResizer§r§r 均分整行
+LI	1	已转正为 §lV1.8.0§r§r；完整整合日志见 §b当期日志.md§r§r，Alpha 产物归档至 §b往期mod版本/§r§r 与 §b往期源码/§r§r
+H2	§6§lV1.7.4（2026-11-22）【转正归档】
+LI	1	V1.7.3 之后转正式版，整合 V1.7.19-Alpha ~ V1.7.21-Alpha；详细条目见 §b当期日志.md§r§r 同名快照。
+LI	1	已归档至 §b往期mod版本/§r§r 与 §b往期源码/§r§r。
+H2	§6§lV1.7.18-Alpha（2026-11-01）【次级・POV翻译补全 + 剪辑取消选中修复】
+LI	1	屏幕特效列表 12 条效果名翻译（暗角/失明/黑暗/火焰/水下/细雪霜冻/下界传送门/墙内窒息/南瓜模糊/反胃扭曲/不死图腾/望远镜视野）
+LI	1	Boss: Wither → Boss：凋灵；Open POV Editor → 打开 POV 编辑器
+LI	1	修复：点击剪辑后点击时间轴空白处无法取消选中（UIClipsDeselectMixin）
+H2	§6§lV1.7.17-Alpha（2026-11-01）【次级・POV翻译补全】
+LI	1	状态效果面板 5 条补全（Satisfaction/Sweet Heart/Tipsy/No WM Cave Maps/No World Map）
+LI	1	新增未翻译字符串自动日志记录机制
+H2	§6§lV1.7.16-Alpha（2026-10-31）【次级・应用选项尺寸实验】
+P	可视化设置页新增「应用选项尺寸」三模式按钮组（默认/动态自适应/手动），后续转正时剔除手动选项，保留两模式。 同时去除所有设置页按钮文本两侧方括号 §b[ ]§r§r，按钮宽度从 58px 拉长到 87px。
+H2	§6§lV1.7.1（2026-10-31）【正式版・功能冲突检测设置页】
+P	以V1.7为基底，自 V1.4.0-Beta 被移除的 功能冲突检测 回归。（不再是局限于 BCP 与 Cubed 的硬编码设置，而是自动检测，用户可自行选择功能来源倾向） 让用户可手动选择翻译优先级，适配 Cubed 3.6.3 hotfix 已大幅完善中文翻译的现状。 §lUI 小修复§r§r：去除按钮文本两侧方括号 §b[ ]§r§r，按钮宽度拉长 50%（58→87px），文本居中对齐不变。
+H3	§e§l核心功能：功能冲突检测设置页
+P	设置页左侧导航 2 号位（1号位往期日志之后）新增「功能冲突检测」子页：
+LI	1	§l自动检测来源数量§r§r：按功能独立统计来源数（BCP=1，检测到其他插件+1），来源数 ≥ 2 才显示对应按钮组；
+LI	1	§lPOV 轨道名翻译§r§r（三模式）：
+LI	2	第三方优先（默认）：完全用外部插件翻译，BCP 表不介入
+LI	2	BCP优先：完全用 BCP 翻译表，不调外部插件
+LI	2	第三方为主，BCP辅助：先外部插件，没覆盖的用 BCP 补充
+LI	1	§lPOV Actions 属性面板翻译§r§r（三模式）：同上
+LI	1	§l伪装选取§r§r（二选一）：第三方优先 / BCP优先（无主辅模式）
+H3	§e§l调试日志链路
+P	关键节点可从 §blatest.log§r§r 检索（搜 §bBCP-§r§r）：
+LI	1	§bBCP-PovTranslator§r§r：翻译表初始化条数、第三方反射绑定结果、首次翻译模式记录
+LI	1	§bBCP-KeyframeSheet§r§r：hook 首次触发记录
+LI	1	§bBCP§r§r：冲突检测各功能来源数统计
+H3	§e§l实现要点
+LI	1	新增 §bBcpConflictDetection§r§r 设置类：三组按钮 + 来源计数检测
+LI	1	新增 §bBcpModeValue§r§r / §bBcpModeValueUi§r§r：循环按钮值类型与 UI 渲染
+LI	1	修改 §bBcpPovTrackTranslator.translate()§r§r：根据设置值决定优先级
+LI	1	两个翻译 mixin 移除旧 Cubed 开关判断，由 BCP 设置接管
+HR	
+H2	§6§lV1.7.x-Alpha 系列（2026-10-24 ~ 2026-10-27）【实验线・POV 插件中文翻译补充】
+QUOTE	§7V1.7 正式版的实验前身，主要做 Cubed 插件的 POV 中文翻译补充。
+H3	§e§l实验线历程
+LI	1	§lV1.7.0-Alpha§r§r：放弃 V1.7.x 早期的「间隔缩放快捷键」「每秒单位转换」等功能（实测不符合预期），回退到 V1.6.2 基线重新开始；
+LI	1	§lV1.7.2-Alpha§r§r：修复关键帧轨道堆叠 bug —— BBS 在 §bupdateChannelsList§r§r 末尾调 §bdope.setExpanded(getExpandedTracks())§r§r 触发 §bupdateScrollSize()§r§r 重算缓存，改完 tracks 后再调一次 §bdope.setExpanded(tracks)§r§r 解决堆叠；
+LI	1	§lV1.7.3-Alpha§r§r：启动时自动检测 lezy、POV、Cubed 三个附加插件是否安装；
+LI	1	§lV1.7.4-Alpha§r§r：hook §bUIKeyframeSheet.applyStyle()§r§r，当 Cubed 的「中文关键帧轨道名称」开关打开时，翻译 POV 时间轴子页轨道名；
+LI	1	§lV1.7.5-Alpha§r§r：预防性补丁 —— 翻译时优先调用 Cubed 的 §bKeyframeLocalizer.localize(id)§r§r，如果 Cubed 已覆盖则用 Cubed 的结果，避免未来冲突；
+LI	1	§lV1.7.6-Alpha§r§r：hook §bUIClips.getClipDisplayName(Clip)§r§r，翻译 POV Action 右键菜单里的 9 个 action 类型名；
+LI	1	§lV1.7.9-Alpha§r§r：批量提取 POV Action 属性面板的英文字符串（246 个唯一字符串），把 100+ 条显示名加入翻译表；
+LI	1	§lV1.7.10-Alpha§r§r：hook §bStringKey.get()§r§r，翻译属性面板里的 label 文字；
+LI	1	§lV1.7.11-Alpha§r§r：修复 §bStringKey.get()§r§r 返回 null 时 BBS 崩溃的问题；
+LI	1	§lV1.7.13-Alpha§r§r：补 Boss Bar、Toast、GUI 类型选择弹窗等翻译条目。
+H3	§e§l实验线成果（已转正为 V1.7）
+LI	1	POV 时间轴轨道名翻译（hotbar/Hand/POV Action 三个子页）；
+LI	1	右键菜单 9 个 action 类型名翻译；
+LI	1	属性面板 label 文字翻译（200+ 条显示名）；
+LI	1	预防性 Cubed 优先翻译补丁。
+H2	§6§lV1.6.2（2026-10-20）【正式版・新增设置「关键帧展开模式」：默认（现状）/ 原始（一次性展开所有部件关键帧，排除被可视度筛选隐藏的轨道）】
+QUOTE	§7§l版本关系§r§7：V1.6.2 在 V1.6.1 正式版基础上直接迭代（无 Alpha 前身），是 V1.7 的上一正式版基线；V1.6.1 与 V1.6.1-Alpha 的履历见 §b往期日志.md§r§7。
+H3	§e§l新增：关键帧展开模式（设置 - 摄像机编辑设置 - 关键帧处理设置）
+P	§l背景§r§r：BBS 2.7 更新后，动画编辑器（动画状态编辑器）打开 / 切换部件时，所有部件关键帧轨道默认折叠，不再像旧版那样一次性全部展开，需要手动逐个点出，非常麻烦。
+LI	1	在「关键帧处理设置」分类下（「关键帧被选中状态」按钮组下方）新增设置项 §l关键帧展开模式§r§r，两个单选按钮，选中即应用：
+LI	2	§l默认§r§r：BBS 2.7 现状 —— 关键帧轨道折叠，需手动逐个点出展开；
+LI	2	§l原始§r§r：一次性展开§l所有§r§r部件关键帧轨道，恢复旧版（2.7 之前）行为；
+LI	1	§l可视度筛选联动§r§r：被可视度筛选排除的轨道不会进入编辑器轨道列表，「原始」模式不会把它们展开（只展开可见轨道），避免误伤被隐藏的内容；
+LI	1	§l独立设置值§r§r：与「关键帧被选中状态」等既有设置分开存储、互不影响；「默认」模式下完全不干预 BBS 原逻辑，不影响其他正常功能。
+H3	§e§l实现要点（不侵入原逻辑）
+LI	1	设置值沿用既有 §bBcpModeValue§r§r（单选值）+ §bBcpModeValueUi§r§r（说明文本 + 并列按钮，选中黄色高亮）通用链路，新增 key 为 §bkeyframe_expand§r§r（§bdefault§r§r / §boriginal§r§r），默认 §bdefault§r§r；
+LI	1	新增 mixin §bUIAnimationStateEditorMixin§r§r：仅在「原始」模式命中时，于 §bUIAnimationStateEditor.setState§r§r 完成后把 §bexpandedTabs§r§r 中全部 sheet / section 设为展开；「默认」模式不注入任何行为；
+LI	1	展开对象为 dope sheet 中实际加载的轨道列表（含父级部件与子级轨道），折叠状态与该编辑器共享同一 §bFoldState§r§r，立即生效且可被用户手动折叠单条轨道。
+H3	§e§l修订：修复首次交付的 mixin 注入签名错误（启动崩溃）
+LI	1	首版 mixin 注入签名写错（目标方法参数不匹配），导致游戏启动时崩溃；
+LI	1	修正注入目标为 §bUIReplaysEditor.updateChannelsList()§r§r，在 RETURN 时检查「原始」模式并展开所有轨道；
+LI	1	修复后启动正常，「原始」模式一键展开所有部件轨道生效。
+H2	§6§lV1.6.1（2026-10-20）【正式版・V1.6.1-Alpha 实验成果整合转正】
+P	V1.6.1-Alpha 实验线中§l验证成功、不再回退§r§r的核心功能整合为正式能力（V1.6.2 的上一正式版基线）：
+LI	1	§l核心功能：多样追踪新增关键帧轴「相位追踪」（单独类属性，默认关）§r§r —— 开启时读取当前摄像机跟踪模式与相对 / 绝对坐标、被追踪演员（伪装）坐标，自动把摄像机朝向平滑转向演员（非完全锁定式）；跟随强度 0~1 可调；位置 / roll / fov 不参与；
+LI	1	§l修订①：修复「相位追踪」与锚点关键帧冲突§r§r —— 角度最短弧插值误把「度」当「弧度」喂 sin/cos（强度 0.9 时每帧仅转约 1~2° 而非 81°），改度→弧度最短弧，同一公式亦修正游动⇄追踪与跨演员过渡；
+LI	1	§l修订②：相位追踪面板优化§r§r —— 跟随强度数值范围限制 0~1；面板两轮布局优化（最终为两行标签对齐式：固定宽度标签「开关」「跟随强度」+ 控件）；
+LI	1	§l修订③：往期日志更新§r§r —— 当期收拢 V1.6.1 正式 + V1.6.1-Alpha 保留路线；往期范围扩为 V1.6.0 ~ v0.1。 详细条目见 §b更新日志-V1.6.1.md§r§r / §b更新日志-V1.6.1-Alpha.md§r§r。
+H2	§6§lV1.6.0（2026-10-13）【正式版・V1.5.4-Alpha 实验成果整合转正】
+P	V1.5.4-Alpha 实验线中§l验证成功、不再回退§r§r的核心修复整合为正式能力（V1.6.1 的上一正式版基线，V1.6.2 的上一上正式版基线）：
+LI	1	§l核心修复①：多样追踪三大相机关键帧异常根治§r§r —— 锚点选定模型后 XYZ 相对值§l只归零当前播放头帧§r§r（其余帧保留）；新建关键帧继承的角度值统一§l归一化到 (-180, 180]§r§r（修复方位正确但数值差一整圈、播放极高角度水平旋转）；连锁故障（新建剪辑选模型后锁 0 / 相机回原点）随之消失；空 XYZ 通道不再补 0 值帧（二版加固）；
+LI	1	§l核心修复②：位置存储架构重构§r§r —— 新增 §bXyzFrameData§r§r 与 §bxd / yd / zd§r§r 帧级通道，每帧独立存储游动 / 追踪四值，游动 / 追踪不再共用单一 double 池；游动 ⇄ 追踪跨路线连续插值（位置逐分量 lerp、角度最短弧）；老存档兼容；
+LI	1	§l次级更新（V1.5.4-Alpha 实验线全部继承）§r§r：XYZ 语义双模式（无锚点以绝对值为准、空通道不再飞回 0 0 0）；角度双值（调试 -360~360 + 正式不限）；游动 / 追踪双路线（默认空 anchor 关键帧分派）；路线判定只看 anchor 关键帧值；值面板四独立按钮（游动×2 品红 / 追踪×2 淡蓝）；两组布局；组间独立 + 路线过渡平滑；值面板布局修复；
+LI	1	§l修复：重进客户端后 X / Y / Z 关键帧被删除（存档持久化）§r§r —— 根因：BBS §bKeyframeChannel§r§r 序列化按§l全局类型名§r§r存取，§bxd / yd / zd§r§r 的工厂未注册进全局表 → 存档 §btype§r§r 为 §bnull§r§r → 读档整段丢弃；修复：在 addon 入口订阅 BBS 扩展点 §bRegisterKeyframeFactoriesEvent§r§r 以稳定类型名 §bbcp_xyz_frame§r§r 注册。旧已损坏存档无法自动恢复，本修复后新建 / 重存正常持久化（§l保险起见手动保存一次§r§r）。 详细条目见 §b更新日志-V1.6.0.md§r§r。
+H2	§6§lV1.5.4-Alpha（2026-10-13）【实验版・位置存储架构重构：每帧独立「游动 / 追踪」值】
+QUOTE	§7用户在录屏实测中反馈：X / Z 坐标不再乱跑，但§l所有 tick 下的 XYZ 轴继承模式是同步的§r§7，游动与追踪的数据存储区用的是同一个，导致「从一地点追踪到伪装演员」时出现严重坐标偏差。
+QUOTE	§7用户原话：§l"这些功能的读取、继承用的几乎是同 1 个池子，需要每一个帧的所有值都需要再分出小类进行单独存储，避免出现相互污染的异常。"§r§7
+H3	§e§l根源：剪辑级共享模式 + 单一 double 池
+LI	1	§l模式 clip 级共享§r§r：原 §binheritMode / roamInheritMode / trackInheritMode§r§r 是剪辑实例的 int 字段（不序列化），值面板按钮与播放端全部读写同一字段——任何 tick 切换模式，所有帧的语义同时改变。
+LI	1	§l游动 / 追踪值共用一个池§r§r：原 x / y / z 每帧只存一个 Double，四值框本质是同一底层值 ± 锚点换算；游动段（绝对坐标）与追踪段（相对偏移）的编辑互相覆盖。
+H3	§e§l重构：新增帧级数据通道，每帧独立四值 + 两模式
+LI	1	新增数据类 §bXyzFrameData§r§r（每帧独立）：§broamValue§r§r（游动世界坐标）、§btrackRelative§r§r（追踪相对锚点偏移）、§btrackAbsolute§r§r（追踪绝对世界坐标）、§broamMode / trackMode§r§r（该帧各自的小模式）。
+LI	1	新增三个帧级通道 §bxd / yd / zd§r§r（§bKeyframeChannel<XyzFrameData>§r§r，工厂单例），构造中在锚点通道之后添加；旧的剪辑级共享模式字段§l全部删除§r§r。
+LI	1	§l值面板§r§r：游动组（品红 0xFFFF6666）与追踪组（淡蓝 0x87CEFA）各有相对 / 绝对两个值框，均按当前帧独立存储；切换相对 / 绝对模式时按当前基准（游动用剪辑「偏移」调试值、追踪用当前 tick 锚点）相互转换，§l世界坐标保持不变§r§r。
+LI	1	§l打点继承§r§r：在帧级通道打点时，空通道用当前摄像机视角构造（§broamValue = camera§r§r、§btrackRelative = camera − anchor§r§r、§btrackAbsolute = camera§r§r）；有帧段取插值，不写 0、不锁 0。
+LI	1	§l锚点绑定变更§r§r：只更新当前 tick 已存在的帧（贴回锚点：§broamValue = anchor§r§r、§btrackRelative = 0§r§r、§btrackAbsolute = anchor§r§r），绝不新增帧、不影响其他帧。
+H3	§e§l游动 ⇄ 追踪过渡：不再瞬间跳转
+LI	1	播放端检测 anchor 相邻帧的路线状态（§b<无>§r§r ⇄ 绑定模型），不同则按段内进度对位置两端逐分量 lerp、角度两端走最短弧 lerp；追踪端单独解析其当前 tick 锚点位置（不与其他锚点帧混合），再与游动端混合——跨路线机位切换变为连续动画，而非瞬间跳转。
+LI	1	§l老存档兼容§r§r：播放端优先读新帧级通道，空则回退父类旧 Double 通道（虚拟成 XyzFrameData），不打开编辑器直接播放也不丢机位、不崩。 §l实现§r§r：§bclient/data/XyzFrameData.java§r§r、§bclient/data/XyzFrameDataKeyframeFactory.java§r§r、§bclient/clips/MultiTrackerClientClip.java§r§r、§bclient/ui/UIMultiTrackerClip.java§r§r、§bclient/ui/UIXyzKeyframeFactory.java§r§r、§bclient/ui/BcpKeyframeFactories.java§r§r、§bmixin/client/UIKeyframeDopeSheetMixin.java§r§r。
+H2	§6§lV1.5.4-Alpha（2026-10-10）【实验版・修复「多样追踪」三大相机关键帧异常】
+QUOTE	§7用户在多样追踪剪辑实测录屏中反馈三个相互关联的异常：① 第 1 帧建好关键帧、第 10 帧新建锚点帧并选定模型后，XYZ 三轴关键帧被
+QUOTE	
+QUOTE	§7§l全部强制归零§r§7
+QUOTE	
+QUOTE	§7（不是当前帧，是所有）；② 删除偏航帧后重新新建帧，方位大致正确但
+QUOTE	
+QUOTE	§7§l数值天差地别§r§7
+QUOTE	
+QUOTE	§7，播放时可能引发不明所以的极高角度水平视角切换；③ 两者结合的连锁故障：新建剪辑使用默认关键帧数值并选好模型后，XYZ 被强制锁 0、摄像机被读回 XYZ=0 区域。
+H3	§e§l修复①：锚点选定模型不再清空全部 XYZ 关键帧（只归零当前帧）
+P	§l成因§r§r：v1.4.1 加入的「选中锚点目标后自动归零 XYZ 相对值」实现为 §bresetXyzRelative()§r§r 遍历 X / Y / Z 通道§l全部关键帧§r§r执行 §bsetValue(0)§r§r—— 任何时刻选定模型都会把三轴通道里所有帧的相对偏移一并清零，后续播放时摄像机被拉回锚点（视觉上 ≈ 回到 XYZ=0 区域）。三个调用点（剪辑面板目标选择 / 部位切换 / 锚点帧工厂选人回调）都走该逻辑。 §l现在§r§r：§bresetXyzRelative(clip, tick)§r§r 只归零§l当前播放头 tick§r§r 处的关键帧值（该处无帧时补一个 0 值帧），其余帧的关键帧值一律保留不动 —— 第 1 帧建好的关键帧不再被破坏，只有当前帧贴回锚点。 §l实现§r§r：§bUIMultiTrackerClip.java§r§r（新增 §bcursorTick()§r§r 与 tick 参数版 §bresetXyzRelative§r§r / §bresetChannel§r§r）+ §bUIAnchorKeyframeFactoryMixin.java§r§r（§bbcp$wrapReset§r§r 同步计算 tick 后传入）。
+H3	§e§l修复②：新建关键帧继承角度值归一化，不再 "方位相同、数值天差地别"
+P	§l成因§r§r：BBS §bCameraController.getYaw()/getPitch()/getRoll()§r§r 直接返回底层旋转角换算的度数，§l没有值域归一化§r§r（可超出 ±180°，如 -360 \~ 0 或更大范围）；而关键帧通道历史帧存的是标准 ±180 值域。删除偏航帧后重建，通道为空时继承值取到未归一化的脏角度 → 数值与历史帧差一整圈 → 插值 / 播放出现极高角度水平旋转。 §l现在§r§r：多样追踪的 §bdefaultInheritValue()§r§r 对偏航 / 俯仰 / 横滚继承值统一§l归一化到 (-180, 180]§r§r 后再写入新帧，与通道历史值域一致；X / Y / Z 相对值与视野继承逻辑不变。 §l实现§r§r：§bUIMultiTrackerClip.java§r§r（§bdefaultInheritValue§r§r 角度分支 + 新增 §bnormalizeAngle()§r§r）。
+H3	§e§l修复③：连锁故障（新建剪辑选模型后 XYZ 锁 0 / 相机回原点）
+P	§l成因§r§r：① + ② 的组合 —— 新建剪辑用默认关键帧数值时，锚点选定模型触发了全通道归零（①），随后相机相对值被读回 0 区域。 §l现在§r§r：修复① 落地后连锁故障随之消失 —— 选定模型只归零当前帧，其余帧的数值（含新建剪辑的默认帧）保留，摄像机不再被读回 XYZ=0。
+H3	§e§l修订（2026-10-10 当天二版）：空 XYZ 通道不再补 0 值帧，彻底杜绝 "锁 0"
+P	§l实测复现§r§r：一版修复后用户复测录屏（新建多样追踪剪辑 → 锚点选 GH 模型，XYZ 通道全程无关键帧），发现问题依旧。逐帧分析定位：一版修复的 "当前 tick 处无帧则补一个 0 值帧" 逻辑，在§l新建剪辑空通道§r§r场景下反而主动制造了 XYZ=0 关键帧 —— 锚点选定模型的瞬间，空通道被写入 0 值帧，正是 "XYZ 被强制锁定为零、摄像机被读回 XYZ=0 区域" 的根源（与原有全部帧归零殊途同归）。 §l现在§r§r：§bresetChannel()§r§r 改为§l仅当当前 tick 处已有关键帧时才将该帧值归零，绝不插入新帧§r§r。空通道（新建剪辑未打 XYZ 帧）保持原状，XYZ 相对值继续走默认继承 / 剪辑属性，摄像机不会被拉回原点。 §l实现§r§r：§bUIMultiTrackerClip.java§r§r（§bresetChannel§r§r 删除 §bchannel.insert(tick, 0.0D)§r§r 分支）。jar /sources 已重新构建并覆盖部署。
+H3	§e§l修订（2026-10-11）：XYZ 语义双模式 —— 无锚点以绝对值为准、空通道不再飞回 0 0 0
+P	§l需求§r§r：无 anchor（锚点）关键帧 /anchor 未绑定模型时，XYZ 以§l绝对值§r§r为主值，相对值（剪辑属性 §b偏移 offset§r§r）作为调试值（最终绝对值 = 绝对值 + 相对调试值）；anchor 绑定模型时以相对值为主（绝对值将被转化为相对值）。目的：避免删除关键帧后摄像机坐标飞回 0 0 0。 §l现状确认§r§r：多样追踪的播放逻辑中，未绑定锚点（§btracked=false§r§r）时 XYZ 关键帧值本就是§l绝对坐标§r§r（新建帧继承逻辑 §b相机坐标 - 锚点坐标§r§r，无锚点时锚点 = 0 → 继承绝对坐标）；问题只在§l关键帧通道为空§r§r（删除全部帧）时，KeyframeClip 插值输出 0 → 相机飞回 0 0 0。 §l现在§r§r（§bMultiTrackerClientClip.applyClip§r§r 新增步骤 5，仅默认相对模式生效）：
+LI	1	§l无锚点 + 通道有帧§r§r：最终位置 = 关键帧绝对坐标 + §b偏移§r§r（offset）作为§l相对调试值§r§r叠加（即需求公式「最终绝对值 = 绝对值 + 相对值」）；
+LI	1	§l无锚点 + 通道为空§r§r（删除全部 XYZ 关键帧）：回退到§l进入本剪辑前的相机位置§r§r快照（§bbasePosition§r§r），摄像机保持在上一步位置，不再跳回 0 0 0；
+LI	1	§l有锚点 + 通道为空§r§r：维持原有行为（纯追踪锚点位置），不受影响；
+LI	1	lookAt / 叠加模式不受影响（仅 §b!additive && !lookAt§r§r 路径生效）。 §l实现§r§r：§bMultiTrackerClientClip.java§r§r（applyClip 入口保存 §bbasePosition§r§r + 步骤 5 分支）。jar /sources 已重新构建并覆盖部署。
+H3	§e§l修订（2026-10-11 三版）：角度双值 —— 偏航 / 俯仰 / 横滚关键帧「调试 + 正式」
+P	§l需求§r§r：垂直（俯仰）、水平（偏航）的角度值模式改为双值：§l调试§r§r（-360 \~ +360 度内值）、§l正式§r§r（不限，支持多圈角度）。示例：正式【361】⇄ 调试【1】；正式【-722】⇄ 调试【-2】（正式 = 圈数 × 360 + 调试，圈数自动换算）。 §l现在§r§r（新增 §bUIAngleKeyframeFactory§r§r，多样追踪剪辑的偏航 / 俯仰 / 横滚关键帧值面板改为双值联动）：
+LI	1	§l调试§r§r：度内值（(-360, 360]，正式对 360 取余归一）。编辑调试 → 正式 = §l当前圈数 × 360 + 新调试§r§r（圈数保持不变，多圈旋转不受影响）；
+LI	1	§l正式§r§r：不限（可直接输入 361、-722 等多圈角度）。编辑正式 → 直接写入关键帧通道，调试与圈数随之更新；
+LI	1	新建关键帧默认值仍走归一化继承（修复②成果保留：新帧从 0 圈开始，正式值在 ±180 内）。 §l实现§r§r：新增 §bUIAngleKeyframeFactory.java§r§r（axis yaw/pitch/roll）+ §bBcpKeyframeFactories§r§r 注册 §byaw/pitch/roll§r§r + 中英语言 key（§bangle_debug§r§r / §bangle_formal§r§r）。jar /sources 已重新构建并覆盖部署。
+H3	§e§l修订（2026-10-11 四版）：「游动 / 追踪」双路线 —— 点击空白取消选中 + 跳视角彻底根治
+P	§l需求（用户复测反馈 + 结构调整）§r§r：① 新建剪辑后点击空白区域无法取消选中关键帧；② XYZ 语义双模式仍未生效、跳视角依旧；③ 结构升级为双路线：默认新建一个空的 anchor 关键帧作为分派依据 —— anchor 未绑定<无>自动生效 §l游动§r§r（相对 / 绝对），anchor 绑定模型自动生效 §l追踪§r§r（相对 / 绝对）；两大模式各自内含两个小模式，游动与追踪的两组值互不串用，但每组内部相对 ⇄ 绝对仍可换算。 §l修复①（点击空白取消选中）§r§r：反编译确认原版 BBS 的取消路径（§bpickOrStartSelectingKeyframes§r§r）只对「graph 纯空白」生效；点击§l轨道行内§r§r空白会走 §bclickSheets§r§r 新建关键帧（且不走 BCP 的选中三模式注入、新帧直接选中），导致选中无法取消。§l现在§r§r在 §bUIKeyframeDopeSheet.mouseClicked§r§r 注入：左键点击「已选中关键帧所在轨道」的空白处 → 清空全部选中（内部同步关闭值面板）并拦截；无选中的轨道空白仍按原版打点，graph 纯空白仍走原版取消路径。 §l修复②（跳视角根治）§r§r：逐帧定位 §bKeyframeChannel.interpolate§r§r 在§l播放头不在任何关键帧段§r§r时返回 0（此前只修了「通道为空」回退，「有帧但播放头落在帧段外」仍被读成 0）—— 这正是删除/移动关键帧后相机与角度反复跳回原点的残留根源。§l现在§r§r全部取值改经 §bsafeValue()§r§r：通道空 §l或§r§r 播放头无帧段 → 回退安全值，杜绝 0 值劫持。 §l修复③（游动 / 追踪双路线，§bapplyClip§r§l§r 按 anchor 绑定状态自动路由）§r§r：
+LI	1	§l游动路线§r§r（anchor 未绑定）：XYZ 关键帧存绝对坐标；§l相对§r§r（默认）= 播放再叠加 §b偏移§r§r（offset）相对调试值（最终 = 绝对 + 调试）；§l绝对§r§r = 播放直接用，offset 不参与。角度 / 视野空或无帧段 → 回退进入本剪辑前的值；
+LI	1	§l追踪路线§r§r（anchor 绑定）：§l相对§r§r（默认）= 锚点 + 关键帧偏移（空 / 无帧段 = 纯追踪锚点）；§l绝对§r§r = 关键帧即绝对坐标（空 / 无帧段回退锚点）。角度空 / 无帧段 → 回退追踪角度（不再被读成 0）；
+LI	1	新建多样追踪剪辑默认在 tick 0 放一个§l空 anchor 关键帧§r§r（未绑定任何模型）作为两条路线的分派锚点；
+LI	1	值面板主继承按钮随路线自动切换文本与存储（§b游动·相对 / 游动·绝对 / 追踪·相对 / 追踪·绝对§r§r），两条路线各自独立记忆，互不串用；
+LI	1	§bresetXyzRelative§r§r 改为§l锚点感知归零§r§r：仅当当前帧有有效追踪锚点时才把该帧写为「相机位置 − 锚点」（贴回锚点）；锚点无效（模型缺失 / 部位解析失败）时§l保留原值§r§r，不再把帧写成 0（否则无锚点游动时 0 值帧仍被当作绝对坐标 0,0,0）。 §l实现§r§r：§bMultiTrackerClientClip.java§r§r（§broamInheritMode§r§r / §btrackInheritMode§r§r 字段 + §bsafeValue§r§r + applyClip 步骤 4/5/6 重构）+ §bUIMultiTrackerClip.java§r§r（§bisTracked§r§r 路线判定、锚点感知 §bresetXyzRelative§r§r、默认空 anchor 帧、继承值按路线换算）+ §bUIXyzKeyframeFactory.java§r§r（路线感知模式按钮）+ §bUIKeyframeDopeSheetMixin.java§r§r（点击空白取消选中）+ 中英语言 key（§broam_relative§r§r / §broam_absolute§r§r / §btrack_relative§r§r / §btrack_absolute§r§r）。jar /sources 已重新构建并覆盖部署。
+H3	§e§l修订（2026-10-11 五版）：路线判定只看 anchor 关键帧值 —— 绑定伪装的帧正确显示「追踪」
+P	§l实测反馈§r§r：四版后值面板按钮只有「游动·相对 / 游动·绝对」，绑定模型（伪装）的 anchor 帧也显示游动，看不到「追踪」按钮。 §l成因§r§r：四版 §bisTracked§r§r 判定需要「anchor 目标 → 影片实体列表 → 部位矩阵」§l全部解析成功§r§r才算追踪；用户绑定的伪装（资产库模型）不在影片演员实体列表中，实体解析失败 → 一律误判游动 —— 判定依据用错了（用了"能否求出锚点坐标"，而用户口径是"anchor 关键帧值是否为<无>"）。 §l现在（判定口径修正）§r§r：路线只看 §lanchor 关键帧值§r§r —— 值为 §b<无>§r§r → 游动；值§l绑定模型 / 伪装§r§r（§bAnchor.hasTarget§r§r）→ 追踪；anchor 通道完全无关键帧（老存档 / 手动删光）时才回落剪辑属性「目标」绑定（保持 v0.1 行为）。anchor 关键帧无论绑定伪装还是 §b<无>§r§r 都能正常进行视角动画。
+LI	1	值面板按钮随该 tick 的 anchor 值实时切换：绑定帧 → §b追踪·相对 / 追踪·绝对§r§r；§b<无>§r§r 帧 → §b游动·相对 / 游动·绝对§r§r；
+LI	1	播放求值同步用同一判定路由：绑定伪装但实体未实例化（锚点解析失败）时按「追踪」路线走、锚点视为 0（关键帧值即绝对坐标，角度 / 空通道回退进入前值）—— 不跳 0 0 0、不平视跳变，动画照常；
+LI	1	锚点感知归零 / 新建帧继承值同步改按新判定（绑定伪装解析失败时新帧存相机绝对坐标，播放一致不跳）。 §l实现§r§r：§bUIMultiTrackerClip.java§r§r（§bisTracked§r§r 改为 §bhasTrackTarget§r§r 按 anchor 关键帧值判定）+ §bMultiTrackerClientClip.java§r§r（applyClip 步骤 2 用 §bhasTrackTarget§r§r 门控路由，§btrackResolved§r§r 区分"锚点解析失败"回退进入前位置/角度）。jar /sources 已重新构建并覆盖部署。
+H3	§e§l修订（2026-10-11 六版）：值面板改为 §l四个独立按钮§r§e§l —— 游动×2 品红、追踪×2 淡蓝
+P	§l实测反馈§r§r：五版后按钮仍只有两个（文本随路线切换），用户要求的是§l四个并列按钮§r§r同时显示：§b游动·相对§r§r（红圈）、§b游动·绝对§r§r（黄圈）、§b追踪·相对§r§r（绿圈）、§b追踪·绝对§r§r（蓝圈）；游动两模式用品红色标识、追踪两模式用淡蓝色标识。 §l现在§r§r：XYZ 值面板顶部改为两行、每行两个按钮 + 下方两行数值框：
+LI	1	§b游动·相对 / 游动·绝对§r§r（§l品红§r§r标识）—— anchor 关键帧值为 §b<无>§r§r 时生效，点击分别写入 §broamInheritMode§r§r 0 / 1；
+LI	1	§b追踪·相对 / 追踪·绝对§r§r（§l淡蓝§r§r标识）—— anchor 关键帧值绑定模型 / 伪装时生效，点击分别写入 §btrackInheritMode§r§r 0 / 1；
+LI	1	四个按钮§l始终全部显示§r§r（不再随路线切换文本）；当前路线（按 anchor 关键帧值判定）对应路线的选中按钮 = 标识色背景 + 白字，另一路线按钮保持标识色文字 + 透明底，一眼区分游动 / 追踪归属；
+LI	1	相对值 / 绝对值两个数值框仍在下方两行，双值联动换算不变。 §l实现§r§r：§bUIXyzKeyframeFactory.java§r§r（§broamRelativeButton§r§r / §broamAbsoluteButton§r§r / §btrackRelativeButton§r§r / §btrackAbsoluteButton§r§r 四按钮 + 品红 §b0xFF00FF§r§r / 淡蓝 §b0x87CEFA§r§r 标识 + §bstyleButton§r§r）。jar /sources 已重新构建并覆盖部署。
+H3	§e§l修订（2026-10-11 七版）：按用户指定布局 —— 两组分组标题 + 「相对 / 绝对」按钮 + 数值框
+P	§l实测反馈§r§r：六版的四按钮不带分组归属、按钮带「游动·/追踪·」长前缀，且两组没有分组标题、数值框单独在下方两行。用户指定布局如下：
+CODE	§b组1 · 游动（只影响 anchor 关键帧值为 <无> 的视角）
+CODE	§b  相对（ffff6666）：值
+CODE	§b  绝对（ffff6666）：值
+CODE	§b组2 · 追踪（只影响 anchor 关键帧绑定模型的视角）
+CODE	§b  相对（淡蓝）：值
+CODE	§b  绝对（淡蓝）：值
+P	§l现在§r§r：XYZ 值面板按用户布局重排：
+LI	1	§l组1 · 游动§r§r（品红 §b0xFFFF6666§r§r 分组标题 + 按钮）：§b相对§r§r / §b绝对§r§r 两个短按钮，每行「按钮 + 数值框」；
+LI	1	§l组2 · 追踪§r§r（淡蓝 §b0x87CEFA§r§r 分组标题 + 按钮）：§b相对§r§r / §b绝对§r§r 两个短按钮，每行「按钮 + 数值框」；
+LI	1	游动按钮写入 §broamInheritMode§r§r（0 相对 / 1 绝对），追踪按钮写入 §btrackInheritMode§r§r（0 相对 / 1 绝对）；
+LI	1	当前路线（按 anchor 关键帧值判定）对应组内的选中按钮 = 标识色背景 + 白字，另一组保持标识色文字 + 透明底；
+LI	1	两组共 4 个数值框始终显示同一关键帧的相对 / 绝对（任一编辑全部同步，双值联动换算不变）。 §l实现§r§r：§bUIXyzKeyframeFactory.java§r§r（两组 §bUILabel§r§r 分组标题 + 4 行「按钮 + 数值框」布局，§broamRelativeValue§r§r / §broamAbsoluteValue§r§r / §btrackRelativeValue§r§r / §btrackAbsoluteValue§r§r 四框联动）。jar /sources 已重新构建并覆盖部署。
+H3	§e§l修订（2026-10-11 八版）：游动/追踪组间独立 + anchor §b<无>§r§e§l⇄绑定平滑过渡
+P	§l实测反馈（附录屏）§r§r：
+LI	1	§l问题①§r§r：四组数值框「任一编辑 → 其他三个全同步」，违背两路线分离 —— 游动组与追踪组的值应当各自独立；
+LI	1	§l问题②§r§r：anchor 关键帧值在 §b<无>§r§r（游动）与绑定模型（追踪）之间切换时，视角§l瞬间跳转§r§r而非丝滑转动 —— 如游动 XYZ=0、追踪 XYZ=10，第 1 帧游动 → 第 10 帧追踪应平滑过渡。 §l改动§r§r：
+LI	1	§l组间独立（§bUIXyzKeyframeFactory§r§l§r）§r§r：四个数值框各绑独立回调 ——
+LI	2	改「游动·相对」→ 只转化「游动·绝对」，追踪组冻结不动；
+LI	2	改「游动·绝对」→ 只转化「游动·相对」，追踪组冻结不动；
+LI	2	改「追踪·相对」→ 只转化「追踪·绝对」，游动组冻结不动；
+LI	2	改「追踪·绝对」→ 只转化「追踪·相对」，游动组冻结不动；
+LI	2	被编辑的组保持编辑态，另一组冻结显示快照，直到切换关键帧（工厂重建 → 两组按该帧语义全刷）。
+LI	1	§l路线过渡平滑（§bMultiTrackerClientClip.applyClip§r§l§r 步骤 3.5）§r§r：新增 §brouteBlend()§r§r 检测 anchor 相邻关键帧状态不同（§b<无>§r§r ⇄ 绑定）的过渡段，段内同时合成「游动端」（关键帧绝对 + offset 调试）与「追踪端」（绑定锚点 + 偏移 / 绝对），按段内进度 t 逐轴 lerp（角度走最短弧 §blerpAngle§r§r），游动 → 追踪正向、追踪 → 游动反向；两端状态相同仍走原步骤 4 / 5。 §l实现§r§r：§bUIXyzKeyframeFactory.java§r§r（四框独立回调 + §broamFrozen§r§r / §btrackFrozen§r§r 冻结标记）、§bMultiTrackerClientClip.java§r§r（§brouteBlend§r§r + §bRouteBlend§r§r 内部类 + 步骤 3.5 过渡合成）。jar /sources 已重新构建并覆盖部署。
+H3	§e§l修订（2026-10-11 九版）：值面板布局修复 —— 分组标题与数值框显式尺寸（不再重叠错位）
+P	§l实测反馈（八版录屏）§r§r：值面板出现布局抖动 / 重叠 —— 滚动到追踪组区域时，追踪组标题与下一行数值框重叠、两个数值文本相互黏连显示（如 §b2.487532.203§r§r）；面板滚动后分组标题缺失 / 错位。 §l成因§r§r：分组标题 §bUILabel§r§r 直接 §bscroll.add()§r§r 时未显式设置尺寸（默认 h=0）—— scroll 内 flex 布局按「上一元素 y + 上一元素 h」排布，h=0 的标题不占位 → 标题与其后的数值行§l重叠在同一行§r§r；数值框 §bUITrackpad§r§r 亦未显式高度，行高依赖默认值不稳定，滚动时更易错位。 §l现在§r§r：
+LI	1	两个分组标题（游动 / 追踪）显式 §b.relative(scroll).w(1.0F).h(20)§r§r —— 标题正常占位，组与组、标题与行之间间距稳定；
+LI	1	四个数值框（游动相对 / 游动绝对 / 追踪相对 / 追踪绝对）显式 §bh(20)§r§r —— 每行「按钮 + 数值框」高度一致，不再黏连；
+LI	1	面板滚动时各组随 scroll 正常上下移动、互不重叠，标题始终可辨。 §l实现§r§r：§bUIXyzKeyframeFactory.java§r§r（分组标题 + 4 数值框显式尺寸）。jar /sources 已重新构建并覆盖部署。
+H3	§e§l路线说明（保留路线）
+LI	1	本实验版（V1.5.4-Alpha）已整合转正为 §lV1.6.0（正式版）§r§r；按交付要求，V1.5.4-Alpha 的 jar 与日志作为§l保留路线§r§r留存，与 V1.6.0 是两个独立版本，不要混淆。
+LI	1	V1.6.0 正式版更新日志见 §b更新日志-V1.6.0.md§r§r；V1.5.0 及更早版本履历见下方。
+H2	§6§lV1.5.0（2026-10-10）【正式版 · 比 V1.5.3-Alpha 新】
+H3	§e§l修订：往期日志内容自适应（长内容不再显示不全）
+LI	1	原实现按行渲染 UILabel，长内容（版本履历）超出设置页右侧区域后被裁切、无法完整查看；
+LI	1	§l改为 BBS 原生 UITextarea 渲染全文§r§r：自动换行（长行不再溢出）+ 固定高度区域内§l垂直滚动§r§r查看全部内容，任何长度的日志均可完整浏览；
+LI	1	打开时默认定位到§l最新版本（顶部）§r§r开始阅读；行距 16 + 内边距 8 + 亮色文本 + 背景框，阅读更舒适；
+LI	1	§l高度自适应§r§r：文本框高度实时贴合设置页右侧滚动区视口（消除外层 options 垂直滚动条），日志只在文本框内部滚动，不再出现两层滚动条影响体验；
+LI	1	其余子设置页（可视化设置 / 关键帧处理设置）内容与排布顺序§l完全不变§r§r。
+H3	§e§l新增「往期日志」子设置页（锁定 1 号位）
+LI	1	设置页「摄像机编辑设置」内新增子设置页 §l「往期日志」§r§r，恒定位于子设置页区域 §l1 号位§r§r（最上方）：
+LI	2	内容 = 各版本更新履历（§b往期日志.md§r§r，V1.5.3-Alpha ~ v0.1，最新 → 最旧），以 §l.md 格式§r§r随 mod 打包并在设置页内直接读取展示；
+LI	2	支持按版本分节浏览：版本标题（§b##§r§r）黄色高亮、引用说明灰色缩进、正文常规显示；
+LI	2	位置锁定逻辑：每次进入该模块（buildSections 重建子设置页列表）后自动将「往期日志」置顶，恒定 1 号位；
+LI	2	其余子设置页（可视化设置 / 关键帧处理设置）§l内容与排布顺序完全不变§r§r，未误伤任何正常功能。
+LI	1	§l怎么用§r§r：BBS「设置」→「摄像机编辑设置」→ 顶部第一项「往期日志」→ 滚动查看历史版本履历。
+H3	§e§l更名
+LI	1	独立正式版本 §bbetter-camera-perspective-V1.5.0§r§r（jar /sources 同步）。
+LI	1	版本关系：§lV1.5.0 与 V1.5-Alpha 系列是两个单独版本§r§r —— V1.5.0 是在 V1.5.3-Alpha 之后发布的正式版本（新于 V1.5.3-Alpha），并非「V1.5-Alpha 去掉 Alpha」；V1.5.3-Alpha 的 Cubed 共存修复、伪装名优先显示仍保留在插件中，其更新履历见下方。
+H2	§6§lV1.5.3-Alpha（2026-10-10）
+H3	§e§l修复：与 BBS-Cubed 共存时，BCP 的「选择角色」显示样式优先生效
+P	§l成因§r§r：玩家整合包同时装有 §bBBS-Cubed-3.5.6+1.20.1.jar§r§r（gbeic.bbsplusplus）。Cubed 同样 Mixin 接管了 §bUIAnchorKeyframeFactory.displayActors§r§r（滚动列表，条目显示为「key + formIdOrName」，即截图里的 §b071cb8c1 - bbs:model§r§r），且其注入先应用先执行，把本插件的「伪装名优先」菜单整个覆盖掉 —— 两个 mod 都有同功能修改时，显示跟了 Cubed。 §l现在§r§r：本插件 §bUIAnchorKeyframeFactoryMixin§r§r 的 Mixin priority 设为最低（0，默认 1000），注入在 Cubed 之后应用与执行，最终菜单由 BCP 接管，「伪装名优先」样式优先生效（有可辨识名直接显示名字；没有时「类型友好名 + 原 ID」兜底）。ID 串数据标识仍不动；Cubed 其他功能不受影响。 §l实现§r§r：§bUIAnchorKeyframeFactoryMixin.java§r§r 的 §b@Mixin(value = UIAnchorKeyframeFactory.class, priority = 0)§r§r。
+H3	§e§l修复：锚点「选择角色」列表显示名改为伪装名优先（不再被数据串替代）
+P	§l成因§r§r：v1.0.3 的显示名方案把列表项拼成「ID 串 - formId - 伪装名」，未命名实体（如新添加的 §bbbs:model§r§r、§blumencore§r§r 光源等）在列表里全显示成 §b31ab03cd - bbs:model§r§r 这类数据串，伪装名被压成后缀、甚至被数据串顶替，用户使用体验不佳。 §l现在（显示名规则）§r§r：
+LI	1	有可辨识名（优先级：自定义名 label → 表单名 form.name → 资产库同类型伪装名 → 影片内同类型演员名）→ §l直接显示该名字§r§r，不再带「ID 串 - formId」前缀；
+LI	1	确实没有可辨识名 → 「类型友好名 + 原 ID」兜底（如 §b模型 31ab03cd§r§r、§b方块 605856a7§r§r、§b聚光灯 2b96e105§r§r），不再满屏纯数据串。 §l约束遵守§r§r：
+LI	1	ID 串作为 FS 核心数据标识§l完全不动§r§r —— 选择 / 存储的仍是 §bReplay.getId()§r§r，仅不再参与替代伪装名显示；
+LI	1	资产库（伪装）界面自身的§l光标悬浮显示名§r§r不受任何影响（名称反查仅发生在锚点列表内部，不回归集体覆盖 bug）。 §l实现§r§r：§bUIAnchorKeyframeFactoryMixin§r§r 的 §bbcp$displayName§r§r 重写 + 新增 §bbcp$friendlyType§r§r 类型友好名映射（§bbbs:model§r§r→模型 / §bbbs:block§r§r→方块 / §bbbs:item§r§r→物品 / §blumencore:spot_light§r§r→聚光灯 / §blumencore:point_light§r§r→点光源）。
+H2	§6§lV1.5.2-Alpha（第 3 次修订）
+H3	§e§l移除「混合」模式（实测不如不混合）
+LI	1	「预创建剪辑可视化」由三模式精简为§l两模式§r§r：§b[原始]§r§r（原始状态）/ §b[覆盖]§r§r（三列分类布局）；
+LI	1	「混合」（原始动态布局 + 分类排序着色）经实机体验后判定不如不混合，连同 ClipCategory 分类配色一并移除；
+LI	1	「可视化筛选排布」§b[动态]§r§r / §b[静态]§r§r 及其余功能全部保留，不受影响。
+H2	§6§lV1.5.2-Alpha（第 2 次修订）
+H3	§e§l拆分「可视化设置」为两个独立设置项（修复误合并）
+LI	1	§l成因§r§r：首版把「预创建剪辑菜单布局」与「可视性筛选排布」两个功能的选项误合并成一组三选一按钮。
+LI	1	§l现在拆为两组§r§r（均为并列可选按钮，选中即应用，选中黄色背景、未选中深灰）：
+LI	2	§l预创建剪辑可视化§r§r：§b[原始]§r§r / §b[覆盖]§r§r（三列分类布局）；
+LI	2	§l可视化筛选排布§r§r：§b[动态]§r§r（筛选后重排，隐藏剪辑沉底）/ §b[静态]§r§r（被隐藏的剪辑在此界面的布局位置不变）。
+H3	§e§l模式选项改为三个可选按钮（选中即应用）
+LI	1	两个子设置页内的模式选项，由单个黄色循环按钮改为§l并列可选按钮§r§r：
+LI	2	点击任一按钮即选中并应用（立即写入配置）；
+LI	2	选中按钮以§l黄色背景§r§r标识（0xFFFFC107），未选中为深灰背景（0xFF2A2A2A）；
+LI	2	按钮上方说明文本保留。
+LI	1	实现：BcpModeValueUi 由 UICirculate 循环按钮重构为多枚 UIButton 并列布局。
+H3	§e§l可视性筛选界面尺寸削减 40%
+LI	1	可视性设置面板（overlay）水平、垂直尺寸各削减 40%：460×440 → §l276×264§r§r（剪辑列表 3 列网格 + 滚动保持不变）。
+H3	§e§l更名
+LI	1	§bbetter-camera-perspective-V1.5.2-Alpha§r§r（jar /sources 同步）
+H2	§6§lV1.5.1-Alpha
+H3	§e§l剔除「可视化设置」剪辑条显示三开关
+LI	1	红色标注部分剔除：删除 剪辑名称显示 / 剪辑边界线 / 剪辑类型配色 三个开关
+LI	2	移除 BcpClipProcessing 对应注册与读取逻辑、UIClipRendererMixin（名称 / 边界线 / 配色渲染跳过）、中英语言键
+LI	2	剪辑条渲染恢复 BBS 原版默认行为（名称、边界线、类型配色正常显示）
+LI	1	「可视化设置」分类仅保留 §l「预新建剪辑可视化」§r§r 三模式（原始 / 覆盖 / 混合）
+H3	§e§l模式按钮改为黄色标识状态 + 按钮上方说明文本
+LI	1	两按钮（「关键帧被选中状态」与「预新建剪辑可视化」）布局调整为（参考早期「冲突检测」的文本说明 + 按钮样式）：
+LI	2	§l按钮上方§r§r新增 UILabel 说明文本 —— 说明该按钮是用于干什么（分别显示「关键帧被选中状态」「预新建剪辑可视化」）
+LI	2	§l按钮本身§r§r改为§l黄色标识当前状态§r§r（color 0xFFFFC107），当前选中模式一目了然
+LI	1	实现：BcpModeValueUi 渲染改为「说明文本 + 黄色循环按钮」纵向布局
+H3	§e§l更名
+LI	1	§bbetter-camera-perspective-V1.5.1-Alpha§r§r（jar /sources 同步）
+H2	§6§lV1.5-Alpha（不是正式版）
+H3	§e§l新增「关键帧处理设置」分类 —— 关键帧被选中状态三模式
+P	§l成因§r§r：个人使用期间，一段时间内新建的所有关键帧都会处于被选中状态（连建 3 个，三个都处于被选中），选中状态卡手。
+LI	1	设置页（红圈分类导航）新增子分类 §l「关键帧处理设置」§r§r（分类悬停有功能说明文本）：
+LI	2	§l关键帧被选中状态§r§r 三模式（循环按钮）：
+LI	3	§b[默认]§r§r（原始处理设置）—— 新建关键帧后全部保持选中（原行为）
+LI	3	§b[单体]§r§r —— 每新建一个关键帧自动解除上一个关键帧的选中状态
+LI	3	§b[混合]§r§r —— 前两者的智能融合：连续新建只保留最新帧选中，手动选中的帧不受影响（按通道记忆上次新建的帧，仅解除该帧）
+LI	1	实现：设置值 BcpKeyframeProcessing + 通用三态循环按钮（BcpModeValue / BcpModeValueUi）；UIKeyframeDopeSheetMixin 打点后按模式处理选中状态
+H3	§e§l新增「可视化设置」分类 —— 预新建剪辑可视化三模式
+LI	1	原「剪辑处理设置」分类更名 §l「可视化设置」§r§r（黄圈分类）。
+LI	1	新增 §l「预新建剪辑可视化」§r§r 三模式（循环按钮）：
+LI	2	§b[原始]§r§r（原始状态）—— 原自适应多列动态布局（66px 单元格 / Ctrl + 滚轮切列 1\~5）
+LI	2	§b[覆盖]§r§r（转发截图式布局）—— 参考强援 FS2.8 体验截图：顶部搜索框 + 「覆盖 / 修改器 / 杂项」三列分类菜单（分类标题着色，搜索即时过滤重建）
+LI	2	§b[混合]§r§r —— 保持原始动态布局（多列自适应），并叠加分类功能：剪辑按分类（覆盖 → 修改器 → 杂项）排序【并没有】
+LI	1	剪辑分类规则：覆盖 = 静止 / 路径 / 关键帧 / 追踪器 / Spline / 多样追踪 / 跟随 / 闲置；修改器 = 平移 / 角度 / 阻力 / 摇晃 / 数学 / 重映射 / 看 / 轨道 / 滑动变焦 / 电影；其余归杂项兜底
+LI	1	「可视性设置」仍恒定位于右键菜单 §l1 号位§r§r（覆盖模式下位于列 1 顶部）
+LI	1	实现：BcpCategorizedClipMenu（搜索框 + 三列分类菜单）+ ClipCategory 分类工具；UIClipsAddClipMixin 按可视化模式构建菜单
+H3	§e§l更名
+LI	1	§bbetter-camera-perspective-V1.5-Alpha§r§r（jar /sources 同步）
+H2	§6§lV1.4.1（半成品更新）
+H3	§e§l第 3 次修订（最新）・锚点部位解析失败回退模型根
+LI	1	锚点部位（group）路径解析失败时，回退到模型根骨骼再取坐标，保证锚点能读到（摄像机不再被旧相对偏移甩远）。
+LI	1	防御性修复：配合第 2 次修订的跨 tick 回退，双保险兜底。
+H3	§e§l第 2 次修订・偏航 / 俯仰 / 横滚 / 视野继承扩展 + 锚点跨 tick 读取修正
+LI	1	§l多样追踪・删除所有帧后新建关键帧不再默认为 0（含偏航［这个救不了］ / 俯仰 / 横滚 / 视野）§r§r
+LI	1	此前：删除全部关键帧后重新新建帧，X / Y / Z / 偏航 / 俯仰 / 横滚 / 视野帧属性默认为 §b0§r§r，画面瞬间跳回原点 / 角度归零。
+LI	1	现在：通道为空时新建关键帧，自动继承§l摄像机当前默认视角§r§r：
+LI	2	X / Y / Z → 预览摄像机位置 − 追踪锚点 = 相对偏移（不跳变）；
+LI	2	偏航 / 俯仰 / 横滚 / 视野 → 预览摄像机当前角度与视野值。
+LI	1	该逻辑同时作用于关键帧编辑界面的时间轴打点与编辑器「新建帧」按钮（seed 继承）。
+LI	1	§l多样追踪・锚点跨 tick 读取修正（解决「anchor 选中模型后摄像机被甩远」）§r§r
+LI	1	根因：anchor 关键帧与 XYZ 关键帧通常不在同一 tick 新建；tick 处 anchor 插值读不到目标时锚点按 0 处理，XYZ 继承值 = 摄像机位置（非相对偏移），摄像机 = 锚点 + 旧大偏移 → 被甩远。
+LI	1	现在：tick 处 anchor 无目标时，回退读取 §ltick 之前最近的非空 anchor 关键帧§r§r，锚点坐标被正确读到；配合选中目标后的 XYZ 自动归零，摄像机贴回锚点。
+H3	§e§l首版・XYZ 新建帧继承 + 锚点绑定归零 + 绝对继承语义修正
+LI	1	§l多样追踪・删除所有帧后新建 XYZ 关键帧继承默认视角（不再默认为 0）§r§r
+LI	1	此前：删除全部关键帧后重新新建帧，X / Y / Z 帧属性默认为 §b0§r§r，画面瞬间跳回坐标原点。
+LI	1	现在：通道为空时新建关键帧，自动继承§l摄像机当前默认视角§r§r（预览摄像机位置 − 锚点 = 相对偏移），新建帧后画面不跳变、衔接自然。
+LI	1	该逻辑同时作用于关键帧编辑界面的时间轴打点与编辑器「新建帧」按钮（seed 继承）。
+LI	1	§l多样追踪・锚点绑定目标后 X / Y / Z 相对值自动归零§r§r
+LI	1	无论通过 \*\* 属性面板「选取目标 / 选择附件」\*\* 还是 §lanchor 轴关键帧编辑§r§r选择锚点目标，选定后多样追踪的 X / Y / Z 相对值通道全部自动归零，摄像机立即贴回锚点，可直接进行下一步追踪操作。【修复失败，需要手动将相对值归零】
+LI	1	§l主继承绝对值的数值语义修正（承 v1.1）§r§r
+LI	1	通道值恒为「相对偏移」：相对模式下新帧显示相对值；绝对模式下新帧显示 = 相对值 + 锚点 = 摄像机当前位置。
+LI	1	修复了此前绝对模式继承会把锚点重复加一次（双倍锚点）导致画面跳变的问题。
+H2	§6§lv1.4.0-BETA【Cubed 作者：一阵泠风】精加工源码合并版
+LI	1	§l主体合并§r§r：以 BBS Cubed 作者发来的精加工源码（better-camera-perspective-v1.3.2-BETA-sources）为主，覆盖整合全部源代码文件
+LI	1	§l删除§r§r：与 BBS Cubed 的冲突预防式更新内容 —— 冲突功能设置页 / 冲突检测弹窗系统（BcpConflictManager、BcpConflictChoiceRow、BcpConflictOverlayPanel、UISettingsLayoutMixin）整体移除
+LI	1	§l保留（一阵泠风 精加工）§r§r：
+LI	2	添加剪辑右键菜单项水平尺寸压缩至 §l66px§r§r，支持 §lCtrl + 滚轮切换列数（1\~5）§r§r 与滚动容器
+LI	2	剪辑条显示开关回归：「摄像机编辑设置」→「剪辑处理设置」（剪辑名称显示 / 剪辑边界线 / 剪辑类型配色，默认全开）
+LI	1	§l保留（原版精进）§r§r：时间轴剪辑条（轨道）占用长度减半 —— 默认厚度 20px→10px，Alt + 滚轮缩放范围 12\~48→6\~24（UIClipsLayerHeightMixin）
+LI	1	§l保留（原版修复）§r§r：添加剪辑预览虚线框残留修复（UIRemovedEvent 清理 addPreview，Cubed 版已包含）
+LI	1	§l更名§r§r：§bbetter-camera-perspective-v1.4.0-BETA.jar§r§r【此后的更新以此版为基础】
+H2	§6§lv1.3.3（残留虚框修复 + 剔除剪辑处理设置）
+LI	1	§l修复§r§r：删除剪辑 / 关闭添加菜单后时间轴上滞留的「添加剪辑」虚线选框
+LI	2	根因：接管 §bUIClips.showAddClips§r§r 时直接以自定义菜单实例替换原生右键菜单，绕过了原版 §bContextMenuManager.onClose§r§r 清理逻辑 —— 原生在菜单关闭时把 §baddPreview§r§r（添加预览框）置空，而本插件未补回，导致预览框残留并每帧绘制，只有重进编辑器（重启）才消失
+LI	2	已按原版语义补回：菜单注册 §bUIRemovedEvent§r§r 监听，菜单关闭（选中剪辑 / ESC / 点击外部）即清理 §baddPreview§r§r；同时保留添加后立即清理，双保险
+LI	1	§l剔除§r§r：设置页「剪辑处理设置」分类（判定为无用内容）
+LI	2	移除「冲突功能」分类下方的 4 个开关：调整剪辑可见性 / 剪辑名称显示 / 剪辑边界线 / 剪辑类型配色
+LI	2	删除对应语言键（中 / 英）与相关 Mixin（整理剪辑动画、剪辑条渲染），剪辑条显示恢复 BBS 原版默认行为（名称、边界线、类型配色正常显示，无整理动画）
+LI	2	不影响其他功能：多样追踪、可视性设置、冲突功能设置页与弹窗全部保留
+LI	1	§l削减§r§r：时间轴剪辑条（轨道）占用长度减半 —— 轨道厚度默认 20px → 10px（重进编辑器生效），Alt + 滚轮缩放范围 12\~48 → 6\~24；添加剪辑右键菜单布局保持不变（每列 10 个）
+LI	1	§l更名§r§r：§bbetter-camera-perspective-v1.3.3.jar§r§r
+H2	§6§lv1.3.2（剪辑处理设置 / 迁移加固）
+LI	1	§l新增§r§r：设置页「摄像机编辑设置」下新增「剪辑处理设置」分类（本版已随 v1.3.3 剔除）
+LI	2	「调整剪辑可见性」（默认关）：开启后点击「整理剪辑」时剪辑条平滑移动到新层位
+LI	2	剪辑名称显示、剪辑边界线、剪辑类型配色（默认开）
+LI	1	§l迁移§r§r：「剪辑处理设置」独立模块并入「冲突功能」设置页，成为其下方子分类（白圈内容迁移至红圈）
+LI	1	§l修复§r§r：「调整剪辑可见性」开关注册加固，防止设置项被吞
+LI	1	§l修复§r§r：「冲突功能」分类的悬浮提示原先显示未翻译的代码串（§bconflict_features.config.conflicts.tooltip§r§r），现补充功能描述，与其他设置分类的悬浮文本一致
+LI	1	构建产物：better-camera-perspective-v1.3.2.jar/-sources.jar
+H2	§6§lv1.3.1-Fix（冲突功能设置页修正）
+LI	1	§l调整§r§r：冲突功能选择改为 §l选中即应用§r§r —— 移除页末「应用」按钮（及其占位配置项），点击来源 Mod 按钮即立即生效并持久化
+LI	1	§l修复§r§r：移除「应用」占位配置项后，设置页不再出现多余的未翻译配置行（conflict\_features.config.apply 残留标签）
+LI	1	§l调换§r§r：两处标题文本 —— 分类标题（左侧列表 + 右侧顶部）=「冲突功能」，模块标题（右侧边栏图标悬停名）=「摄像机编辑设置」
+H2	§6§lv1.3.1（冲突功能设置页 + 逐功能弹窗）
+LI	1	§l新增§r§r：BBS「设置」新增设置页 §l「冲突功能」§r§r（图标沿用摄像机视角图标）
+LI	2	自动检测所有冲突功能并逐一排列，每项分隔列出功能名 + 该功能全部来源 Mod 按钮
+LI	2	用户§l逐功能§r§r选择模式（并非清一色的全局 A/B 二选一）；点击来源按钮即选中（✓ 前缀标记当前模式）
+LI	1	§l重构§r§r：冲突弹窗与设置页共用同一布局 —— 检测到以下同一功能有多个 MOD 来源 → 逐功能列出 + 来源 Mod 按钮 + 居中「完成选择，开始应用」，减少 "选完确定后无窗口再次弹出导致后续异常" 与崩溃退出几率（第一道墙）
+LI	1	§l通用化§r§r：冲突管理升级为§l通用冲突注册表§r§r（BcpConflictManager）
+LI	2	功能注册表目前含：剪辑可见性筛选（本插件 vs BBS Cubed），后续新增同类冲突可扩展注册
+LI	2	配置迁移：旧全局 §bconflict:{chosen}§r§r 自动迁移为 §bconflicts.<功能>.chosen§r§r
+LI	1	§l更名§r§r：§bbetter-camera-perspective-v1.3.1.jar§r§r
+H2	§6§lv1.3（综合性更新）
+LI	1	§l修复§r§r：右键菜单每列错位 —— 列容器高度未计入单元格间距，第 9、10 个溢出后触发 BBS 布局器自动换列，与下一列重叠；已修正菜单尺寸计算并锁定列容器为纯纵向排列
+LI	1	§l新增§r§r：每次可视性筛选后§l自动重新排列§r§r —— 「可视性设置」面板中切换任一剪辑开关，列表立即重排（可见剪辑排前、隐藏剪辑沉底）；右键添加剪辑菜单仍按当前筛选动态重排
+LI	1	§l调整§r§r：右键添加剪辑菜单布局改为§l顺序填充 + 列数上限 5§r§r
+LI	2	取消平均分配：每列最多 10 个剪辑，填满换下一列
+LI	2	列数最多 5 列（「可视性设置」占 1 格 → 理论可容纳 49 个剪辑）
+LI	2	「可视性设置」仍恒定位于右键菜单 1 号位（列 1 第一格）
+LI	1	§l更名§r§r：去掉 Alpha，正式版 §bbetter-camera-perspective-v1.3.jar§r§r
+H2	§6§lv1.2.5-Alpha
+LI	1	§l修复§r§r：「可视性设置」在右键菜单中被吞的问题
+LI	2	根因：冲突封锁逻辑写反 —— 配置选择本插件（bcp）时反而封锁了自己，导致「可视性设置」不插入菜单、面板打不开
+LI	2	已修正为：选 bcp → 本插件功能激活；选 cubed → 本插件封锁（筛选由 BBS Cubed 接管）
+LI	1	§l调整§r§r：「可视性设置」恒定位于右键菜单 §l1 号位§r§r（列 1 第一格），不再受封锁状态影响，始终可打开筛选面板
+H2	§6§lv1.2.4-Alpha
+LI	1	右键添加剪辑菜单改为§l自适应多列§r§r：每列最多 8 个，多出的自动排下一列，各列平均分配（例：17 个 → 9/8 两列；20 个 → 7/7/6 三列）
+LI	1	修复进入编辑器时 "恢复全开" 导致的筛选被吞：改为应用用户保存的筛选
+H2	§6§lv1.2.3-Alpha
+LI	1	§l回滚§r§r：放弃 v1.2.2 的全屏居中「添加剪辑」网格面板，恢复原生右键菜单形态（社区否决）
+LI	1	保留多列视觉与正式冲突逻辑（仅检测到多来源同功能时才弹窗选择）
+H2	§6§lv1.2.2-Alpha
+LI	1	采纳 BBS Cubed 作者建议：新增全屏居中「添加剪辑」网格面板（1/2/3 列循环切换），「可视性设置」并入面板顶栏
+LI	1	冲突预防弹窗恢复正式逻辑
+H2	§6§lv1.2.1-Alpha
+LI	1	「可视性设置」入口从设置页迁入摄像机编辑器§l右键添加剪辑菜单顶部§r§r（「静止」上方）
+LI	1	新增与 BBS Cubed 同功能的冲突预防：检测到多来源 → 弹窗二选一（你倾向于哪一 mod？），选择持久化
+LI	1	每次退出 BBS 页面保存当前可视性设置；进入时按保存值恢复（防缺插件崩溃）
+H2	§6§lv1.2（设置页「camera perspective」+ 移除特效移植）
+LI	1	§l删除§r§r：「特效移植」剪辑（色度转场 / 模糊转场）—— 经测试无实际作用，整体移除
+LI	1	§l新增§r§r：设置页「camera perspective」（剪辑可见性筛选，图标沿用摄像机视角图标）
+LI	2	按剪辑类型自由开关「摄像机编辑器右键添加剪辑菜单」中各剪辑的可见性
+LI	2	关闭后该剪辑不再出现在右键添加菜单中，减少过多剪辑占用的视觉空间；既有剪辑数据与功能不受影响
+LI	2	借鉴 BBS 源码中「筛选轴可见度」的思路（设置值 + 菜单构建时过滤）
+LI	1	§l修复§r§r：设置页「剪辑可见性」开关缺少翻译（体验不佳）
+LI	2	根因：设置项注册用的真实剪辑 ID（如 §bbbs:path§r§r / §bbbs:translate§r§r / §bbbs:shake§r§r 等）与语言文件中补过的键对不上，BBS 设置面板对缺失词条回退显示 key 原文（§bcamera_perspective.config.clips.bbs:xxx§r§r）
+LI	2	修复：按 BBS 剪辑工厂真实注册清单补齐全部剪辑的中文 / 英文词条，设置页现在逐行显示中文名
+LI	1	§l修复（首发崩溃）§r§r：进入 BBS 操作界面即崩溃 —— §bUIClipsAddClipMixin§r§r 中 §b@Shadow getContext()§r§r 无法在目标类 §bmchorse.bbs_mod.ui.film.UIClips§r§r（无 refmap 的 BBS jar）中定位 → 运行时 InvalidMixinException；修复为直接使用注入参数 §bUIContext context§r§r（§bcontext.notifyError(...)§r§r），不再 shadow 父类方法
+LI	1	§l更名§r§r：去掉 Alpha，§bbetter-camera-perspective-v1.2.jar§r§r
+H2	§6§lv1.1（主继承模式按钮）
+LI	1	§l新增§r§r：XYZ 双值面板行首两个锁定按钮升级为「主继承模式」开关
+LI	2	默认激活「相对值」—— 按钮高亮显示「将主继承相对值」；点击「绝对值」按钮 —— 高亮显示「将主继承绝对值」
+LI	2	切换只影响后续新建关键帧继承哪个值，不影响当前关键帧与视角；相对 / 绝对双值联动不变
+LI	1	§l新增§r§r：新建关键帧按主继承模式供给值
+LI	2	相对值模式：继承该 tick 的通道插值（相对偏移）
+LI	2	绝对值模式：继承 插值 + 该 tick 追踪锚点（绝对坐标）
+LI	1	§l实现 / 修复§r§r：
+LI	2	打点注入：§bUIKeyframeDopeSheetMixin§r§r（HEAD 注入 + 手动重放 BBS 打点逻辑，仅调用类 / 字段 public 成员）
+LI	2	继承兜底：XYZ 通道 seed（无插值段 / 自动记录路径）
+LI	2	构建期排查两次运行时崩溃：§b@ModifyArg§r§r + 完整描述符 → 无 refmap → 注入失败崩溃 → 改为简单名 HEAD 注入；§b@Shadow§r§r 绑定接口 default 方法（IUIKeyframeGraph.addKeyframeManually）→ 运行时 InvalidMixinException → 改为手动重放打点逻辑（不 shadow 接口成员）
+LI	1	§l更名§r§r：§bbetter-camera-perspective-v1.1.jar§r§r
+H2	§6§l~~v1.0.3（2026-10-05）【放弃挣扎】~~
+LI	1	锚点绑定列表显示名改为「ID 串 - 类型 - 伪装名」样式（如 §b071cb8c1 - bbs:model - XY§r§r）
+LI	2	不强改数据，在原有「ID 串 - formId」后追加可辨识名
+LI	2	名称来源优先级：自定义名（label）→ 表单名（form.name）→ 资产库同类型伪装名（仅列表内部反查，资产库界面不受影响）→ 影片内同类型借用；都拿不到时保持「ID 串 - formId」
+LI	2	ID 前缀保证条目唯一可区分，名称段负责可辨识；不回归集体覆盖 bug
+LI	1	§l更名§r§r：§bbetter-camera-perspective-v1.0.3.jar§r§r
+H2	§6§l~~v1.0.2（2026-10-05）~~
+LI	1	锚点绑定列表显示名改进：影片内借用同类型可辨识名 + 类型・短 ID 兜底（资产库界面不受影响）
+LI	1	说明：本方案经验收不达预期，已由 v1.0.3 取代
+LI	1	§l更名§r§r：§bbetter-camera-perspective-v1.0.2.jar§r§r
+H2	§6§l~~v1.0.1（2026-10-04）~~
+LI	1	锚点绑定列表「疑似上限 11 个」：解除假上限，列表显示影片全部演员（新建 / 未实例化的演员也能选到），并按演员的组 / 类别做二级选择（一级 = 类别，二级 = 该类别演员，带返回）；列表可滚动，条目多时自动出现搜索过滤框
+LI	1	伪装选择界面大量模型显示名被集体覆盖为同一字体内容：删除 formId 类型宽匹配反查，改为仅引用相等反查（表单实例确实挂在影片演员上才反查），资产库伪装恢复正常、影片演员名称不受影响
+LI	1	§l更名§r§r：§bbetter-camera-perspective-v1.0.1.jar§r§r
+H2	§6§lv1.0（XYZ 双值联动大改）
+LI	1	§l改动（大改）§r§r：
+LI	2	移除「三向轴模式」轴，以及受其影响的 XYZ 三轴属性面板内的「轴模式」开关
+LI	2	XYZ 关键帧值面板改为「绝对值 + 相对值」双值联动：同时显示两个数值（相对值 = 相对被绑定模型及部位的偏移；绝对值 = 地图绝对坐标）；两值任改其一，另一个自动同步换算（绝对 = 相对 + 该 tick 追踪锚点）；播放时 XYZ 按相对值语义生效（锚点 + 偏移合成）；不设追踪目标时相对值 = 绝对值
+LI	1	§l更名§r§r：§bbetter-camera-perspective-v1.0.jar§r§r
+H2	§6§lv0.3.1（三向轴模式）
+LI	1	「轴数值模式」从剪辑属性面板迁入关键帧剪辑界面，改为新增「三向轴模式」轴
+LI	2	轴值：相对（默认，轴无关键帧时也为相对）→ XYZ 关键帧锁定相对值模式
+LI	2	绝对 → XYZ 关键帧锁定绝对值模式
+LI	2	自定义 → XYZ 各轴通过属性面板新增的「轴模式」开关独立调节
+LI	2	三向轴非自定义时，XYZ 各轴的轴模式被锁定 / 限制
+LI	1	§l更名§r§r：§bbetter-camera-perspective-Alpha-0.3.1.jar§r§r
+H2	§6§lv0.3（anchor 追踪轴）
+LI	1	多样追踪新增「anchor 追踪轴」通道（蓝色）：追踪目标（演员 + 部位）随时间轴关键帧切换，原理同模型数据的 anchor 轴
+LI	2	通道无关键帧 / 关键帧为空值 → 回退剪辑属性的目标 / 附件绑定
+LI	2	通道有关键帧且值非空 → 该时刻以 anchor 轴数值为主
+LI	2	相邻关键帧绑定不同目标 → 播放时平滑插值过渡，避免画面跳变
+LI	1	§l更名§r§r：§bbetter-camera-perspective-Alpha-0.3.jar§r§r
+H2	§6§lv0.2（轴数值模式）
+LI	1	多样追踪 XYZ 关键帧新增「轴数值模式」开关：相对值 / 绝对值，两值可互相换算（绝对 = 相对 + 追踪锚点）
+LI	1	锚点演员名显示修复延续（见 v0.1）
+LI	1	§l更名§r§r：§bbetter-camera-perspective-Alpha-0.2.jar§r§r
+H2	§6§lv0.1（首个版本）
+LI	1	新增剪辑「多样追踪」（multi\_tracker）：追踪器 + 关键帧二合一
+LI	2	继承「关键帧」剪辑的 8 个数值通道（X / Y / Z / 偏航 / 俯仰 / 横滚 / 视野 / 距离）与 additive 叠加开关
+LI	2	携带「追踪器」剪辑全部追踪参数（目标 / 附件 / 偏移 / 角度 / 看向目标 / 相对 / 启用位掩码）
+LI	2	「启用位掩码」6 位：位 0-2 = X/Y/Z 位移跟随，位 3-5 = 偏航 / 俯仰 / 横滚跟随，默认全开 = 纯追踪器；关掉某位后该轴改由关键帧曲线驱动
+LI	1	拖动相机编辑：先按追踪器反解偏移 / 角度，再把相机位置写入关键帧曲线
+LI	1	修复：锚点关键帧绑定其他演员时显示一串数据码（formId 反查显示演员名）
+LI	1	§l更名§r§r：§bbetter-camera-perspective-0.1-Alpha.jar§r§r
