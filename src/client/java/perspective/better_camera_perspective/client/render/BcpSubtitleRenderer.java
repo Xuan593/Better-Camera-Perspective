@@ -1,7 +1,5 @@
 package perspective.better_camera_perspective.client.render;
 
-import com.mojang.blaze3d.platform.GlStateManager.DstFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SrcFactor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.VertexSorter;
 import mchorse.bbs_mod.BBSModClient;
@@ -21,7 +19,6 @@ import mchorse.bbs_mod.utils.pose.Transform;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.GlUniform;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Matrix4f;
@@ -32,7 +29,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * 多样字幕增强渲染器（V1.8.1-Alpha）。
+ * 多样字幕增强渲染器（V1.8.1-Alpha，文本发光 = 方案二「真实发光」多趟管线）。
  *
  * <p>当某一帧的字幕列表里存在启用了「文本渐变」或「文本发光」的字幕时，
  * {@code UISubtitleRendererMixin} 会取消 BBS 原生的 {@code UISubtitleRenderer.renderSubtitles}，
@@ -40,27 +37,50 @@ import java.util.function.Supplier;
  * 同一排版坐标、同一变换与阴影参数），仅在两处增强：</p>
  *
  * <ol>
- *   <li><b>文本颜色渐变</b>：
- *     <ul>
- *       <li>水平：逐字符取「字中心 x」在文本区内的比例 t，颜色 = lerp(渐变1, 渐变2, t)，
- *           逐字调用 {@code batcher.text} 绘制（遇 § 跳过格式码：渐变优先于 § 颜色码）；</li>
- *       <li>垂直：逐行取「行中心 y」在整块文本高度内的比例 t，整行着色；</li>
- *       <li>未开启渐变：仍走 BBS 原生整行着色（{@code subtitle.color}）。</li>
- *     </ul>
- *   </li>
- *   <li><b>文本发光</b>：把文字以纯白无阴影剪影画进一张同尺寸离屏帧缓冲（同一排版坐标），
- *       再用自有着色器 {@code bcp_subtitles_glow} 在主层前后做光晕合成：
- *       向外光晕画在主层之前（主文字盖住内圈），向内光晕画在主层之后（叠在文字边缘内）。
+ *   <li><b>文本颜色渐变</b>：水平逐字取「字中心 x」、垂直逐行取「行中心 y」求比例 t，
+ *       颜色 = lerp(渐变1, 渐变2, t)。</li>
+ *   <li><b>文本发光（方案二 · 真实发光）</b>：
+ *       <ul>
+ *         <li>剪影帧缓冲 A：比主画布四周多扩边 {@code P = ceil(MAX_RANGE) + 2 = 32} 单位，
+ *             线性过滤（GL_LINEAR），按 BBS 相同排版把文字画成纯白无阴影剪影；</li>
+ *         <li>模糊：σx = range·scaleX / 2.4、σy = range·scaleY / 2.4（剪影像素）；
+ *             按 min(σx, σy) 选降采样级数 k，A 做 k 级 2× 盒式降采样得 A_ds；
+ *             再横、纵各一趟 17-tap 高斯（R = 8，σ 按 2^k 折算）得 C_ds；</li>
+ *         <li>合成：{@code bcp_subtitles_glow} 用 {@code Sampler0 = C_ds}、{@code Sampler1 = A}；
+ *             向外 glow = blurred，向内 glow = (1 − blurred) × mask；加法混合；</li>
+ *         <li>合成画布对齐：主层 quad 仍在 {@code drawX/drawY}，发光 quad 向左上偏 {@code (P−5)·scale}
+ *             使两张画布的「主画布 (5,5)」精确重合；{@code GlowRect} 按扩边后的剪影画布归一化。</li>
+ *       </ul>
  *       发光颜色可「跟随文本颜色」（含文本渐变）或自定义单色 / 渐变；强度 0~1、范围 1~30。</li>
  * </ol>
- *
- * <p>所有 GL 状态（投影矩阵、混合、裁剪面）均按 BBS 原逻辑在结束时恢复；
- * 额外的清屏颜色在每次清屏前显式设为全透明黑，确保离屏帧缓冲背景恒为透明。</p>
  */
 @Environment(EnvType.CLIENT)
 public final class BcpSubtitleRenderer {
     private static final Link GLOW_FRAMEBUFFER_LINK = new Link("better_camera_perspective", "camera_subtitles_glow");
     private static final Link GLOW_TEXTURE_LINK = new Link("better_camera_perspective", "camera_subtitles_glow_tex");
+    private static final Link GLOW_WORK_A_FRAMEBUFFER_LINK = new Link("better_camera_perspective", "camera_subtitles_glow_a");
+    private static final Link GLOW_WORK_A_TEXTURE_LINK = new Link("better_camera_perspective", "camera_subtitles_glow_a_tex");
+    private static final Link GLOW_WORK_B_FRAMEBUFFER_LINK = new Link("better_camera_perspective", "camera_subtitles_glow_b");
+    private static final Link GLOW_WORK_B_TEXTURE_LINK = new Link("better_camera_perspective", "camera_subtitles_glow_b_tex");
+    private static final Link GLOW_WORK_C_FRAMEBUFFER_LINK = new Link("better_camera_perspective", "camera_subtitles_glow_c");
+    private static final Link GLOW_WORK_C_TEXTURE_LINK = new Link("better_camera_perspective", "camera_subtitles_glow_c_tex");
+
+    /** 降采样/高斯共用的工作帧缓冲数量（ping-pong：降采样逐级写、横纵高斯各落一个）。 */
+    private static final int GLOW_WORK_BUFFERS = 3;
+
+    /** 剪影画布四周扩边（单位）：P = ceil(MAX_RANGE) + 2 = 32；光晕可见半径 ≈ range ≤ 30 < P，不裁边。 */
+    private static final int GLOW_PADDING = (int) Math.ceil(TextGlowFrame.MAX_RANGE) + 2;
+
+    /** 高斯 σ 换算系数：可见尾部 ≈ 2.4σ ≈ range 屏幕单位。 */
+    private static final float SIGMA_FACTOR = 2.4F;
+
+    /** 降采样目标：使降采样后的最小轴 σ 落在约 1.25~2.5 texel（17-tap 高斯覆盖 ±8 texel）。 */
+    private static final float DOWNSAMPLE_TARGET_SIGMA = 2.5F;
+
+    /** 降采样级数上限（异常超大缩放时的保护）。 */
+    private static final int MAX_DOWNSAMPLE_LEVELS = 10;
+
+    private static final float LN2 = (float) Math.log(2.0);
 
     private BcpSubtitleRenderer() {
     }
@@ -81,6 +101,7 @@ public final class BcpSubtitleRenderer {
         return false;
     }
 
+    /** 主文本离屏帧缓冲（与 BBS 原生一致：GL_NEAREST，保持字形像素清晰）。 */
     private static Framebuffer getTextFramebuffer() {
         return BBSModClient.getFramebuffers().getFramebuffer(Link.bbs("camera_subtitles"), (f) -> {
             Texture texture = BBSModClient.getTextures().createTexture(Link.bbs("test"));
@@ -92,11 +113,28 @@ public final class BcpSubtitleRenderer {
         });
     }
 
+    /** 剪影帧缓冲 A（GL_LINEAR + CLAMP_TO_EDGE）：原始剪影，亦作合成着色器的 Sampler1（向内掩码）。 */
     private static Framebuffer getGlowFramebuffer() {
-        return BBSModClient.getFramebuffers().getFramebuffer(GLOW_FRAMEBUFFER_LINK, (f) -> {
-            Texture texture = BBSModClient.getTextures().createTexture(GLOW_TEXTURE_LINK);
-            texture.setFilter(9728);
-            texture.setWrap(33071);
+        return createGlowFramebuffer(GLOW_FRAMEBUFFER_LINK, GLOW_TEXTURE_LINK);
+    }
+
+    /** 模糊链工作帧缓冲（GL_LINEAR + CLAMP_TO_EDGE）：降采样 ping-pong 与横/纵高斯目标。 */
+    private static Framebuffer getGlowWorkFramebuffer(int index) {
+        switch (index) {
+            case 0:
+                return createGlowFramebuffer(GLOW_WORK_A_FRAMEBUFFER_LINK, GLOW_WORK_A_TEXTURE_LINK);
+            case 1:
+                return createGlowFramebuffer(GLOW_WORK_B_FRAMEBUFFER_LINK, GLOW_WORK_B_TEXTURE_LINK);
+            default:
+                return createGlowFramebuffer(GLOW_WORK_C_FRAMEBUFFER_LINK, GLOW_WORK_C_TEXTURE_LINK);
+        }
+    }
+
+    private static Framebuffer createGlowFramebuffer(Link framebufferLink, Link textureLink) {
+        return BBSModClient.getFramebuffers().getFramebuffer(framebufferLink, (f) -> {
+            Texture texture = BBSModClient.getTextures().createTexture(textureLink);
+            texture.setFilter(9729); // GL_LINEAR
+            texture.setWrap(33071);  // GL_CLAMP_TO_EDGE
             f.deleteTextures();
             f.attach(texture, 36064);
             f.unbind();
@@ -115,8 +153,8 @@ public final class BcpSubtitleRenderer {
             return;
         }
 
-        GlUniform blur = program.getUniform("Blur");
-        GlUniform textureSize = program.getUniform("TextureSize");
+        net.minecraft.client.gl.GlUniform blur = program.getUniform("Blur");
+        net.minecraft.client.gl.GlUniform textureSize = program.getUniform("TextureSize");
         Supplier<ShaderProgram> supplier = () -> program;
         net.minecraft.client.gl.Framebuffer fb = MinecraftClient.getInstance().getFramebuffer();
         float width = UIImageRenderer.getUnitWidth();
@@ -138,7 +176,8 @@ public final class BcpSubtitleRenderer {
 
     private static void renderSubtitle(MatrixStack stack, Batcher2D batcher, Subtitle subtitle,
                                        net.minecraft.client.gl.Framebuffer fb, Framebuffer framebuffer, Texture texture,
-                                       GlUniform blur, GlUniform textureSize, Supplier<ShaderProgram> supplier,
+                                       net.minecraft.client.gl.GlUniform blur, net.minecraft.client.gl.GlUniform textureSize,
+                                       Supplier<ShaderProgram> supplier,
                                        float width, float height, Matrix4f ortho) {
         float alpha = Colors.getA(subtitle.color);
         if (alpha <= 0.0F) {
@@ -254,8 +293,7 @@ public final class BcpSubtitleRenderer {
         /* ---------- 主文本离屏帧缓冲 ---------- */
         RenderSystem.setProjectionMatrix(contentOrtho, VertexSorter.BY_Z);
         RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 0.0F);
-        framebuffer.resize(fw, fh);
-        framebuffer.applyClear();
+        prepareFramebuffer(framebuffer, fw, fh);
 
         float baseX = 5.0F;
         float baseY = 5.0F;
@@ -288,37 +326,74 @@ public final class BcpSubtitleRenderer {
             batcher.setFont(previousFont);
         }
 
-        /* ---------- 文本发光：离屏剪影 ---------- */
+        /* ---------- 文本发光（方案二）：剪影 A → 降采样链 → 横/纵高斯 ---------- */
         ShaderProgram glowProgram = null;
-        Texture glowTex = null;
-        float glowRangeUnits = 0.0F;
+        Texture glowMaskTex = null;
+        Texture blurredTex = null;
+        int glowQuadW = 0;
+        int glowQuadH = 0;
+        float glowTotalW = 0.0F;
+        float glowTotalH = 0.0F;
+        float glowTextLeft = 0.0F;
+        float glowYY = 0.0F;
 
         if (glowOutward || glowInward) {
             glowProgram = BcpShaders.getGlowProgram();
-            if (glowProgram != null) {
-                Framebuffer glowFb = getGlowFramebuffer();
-                glowTex = glowFb.getMainTexture();
-                RenderSystem.setProjectionMatrix(contentOrtho, VertexSorter.BY_Z);
-                RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 0.0F);
-                glowFb.resize(fw, fh);
-                glowFb.applyClear();
+            ShaderProgram blurProgram = BcpShaders.getBlurProgram();
+            ShaderProgram downsampleProgram = BcpShaders.getDownsampleProgram();
 
-                FontRenderer previousFont2 = batcher.setFont(font);
-                try {
-                    drawGlowSilhouette(batcher, font, strings, textLeft, textAreaW, yy0, lineHeight);
-                } finally {
-                    batcher.setFont(previousFont2);
-                }
-
-                // 发光范围单位为「离屏画布像素」，帧缓冲被 placement 缩放过，这里按 scaleX 折算
-                glowRangeUnits = glowRange * Math.max(scaleX, 0.0001F);
-            } else {
+            if (glowProgram == null || blurProgram == null || downsampleProgram == null) {
+                // 任一发光着色器加载失败 → 本次仅降级为不发光，主渲染不受影响
                 glowOutward = false;
                 glowInward = false;
+                glowProgram = null;
+            } else {
+                int padding = GLOW_PADDING;
+                glowTotalW = contentW + 2.0F * padding;
+                glowTotalH = contentH + 2.0F * padding;
+                glowQuadW = (int) Math.ceil(glowTotalW * scaleX);
+                glowQuadH = (int) Math.ceil(glowTotalH * scaleY);
+
+                if (glowQuadW <= 0 || glowQuadH <= 0) {
+                    glowOutward = false;
+                    glowInward = false;
+                    glowProgram = null;
+                } else {
+                    Framebuffer glowFb = getGlowFramebuffer();
+                    glowMaskTex = glowFb.getMainTexture();
+
+                    // 剪影离屏（P 扩边画布，y-up 正交）：剪影排版坐标 = P + 主画布内相对偏移（主画布原点在 (5,5)）
+                    Matrix4f glowOrtho = (new Matrix4f()).ortho(0.0F, glowTotalW, 0.0F, glowTotalH, -100.0F, 100.0F);
+                    RenderSystem.setProjectionMatrix(glowOrtho, VertexSorter.BY_Z);
+                    prepareFramebuffer(glowFb, glowQuadW, glowQuadH);
+
+                    glowTextLeft = (float) padding + (textLeft - baseX);
+                    glowYY = (float) padding + (contentH - (float) h) / 2.0F;
+
+                    FontRenderer previousGlowFont = batcher.setFont(font);
+                    try {
+                        drawGlowSilhouette(batcher, font, strings, glowTextLeft, textAreaW, glowYY, lineHeight);
+                    } finally {
+                        batcher.setFont(previousGlowFont);
+                    }
+
+                    // σ（剪影纹理像素）：可见尾部 ≈ 2.4σ ≈ range 屏幕单位；两轴不等等时按较小者保守选降采样级
+                    float sigmaX = glowRange * Math.max(Math.abs(scaleX), 0.0001F) / SIGMA_FACTOR;
+                    float sigmaY = glowRange * Math.max(Math.abs(scaleY), 0.0001F) / SIGMA_FACTOR;
+                    float sigmaMin = Math.min(sigmaX, sigmaY);
+                    int levels = (int) Math.round(Math.log(Math.max(sigmaMin, 0.0001F) / DOWNSAMPLE_TARGET_SIGMA) / LN2);
+                    levels = Math.max(0, Math.min(levels, MAX_DOWNSAMPLE_LEVELS));
+                    while (levels > 0 && ((glowQuadW >> levels) < 2 || (glowQuadH >> levels) < 2)) {
+                        levels--;
+                    }
+
+                    blurredTex = buildGlowBlurChain(stack, batcher, downsampleProgram, blurProgram,
+                        glowFb.getMainTexture(), glowQuadW, glowQuadH, levels, sigmaX, sigmaY);
+                }
             }
         }
 
-        /* ---------- 合成回主画面（与 BBS 原生相同的变换与混合） ---------- */
+        /* ---------- 合成回主画面（与 BBS 原生相同的变换；混合状态由各着色器 JSON blend 决定） ---------- */
         fb.beginWrite(true);
         subtitle.box.set(x - (float) fw * placement.anchorX, y - (float) fh * placement.anchorY, (float) fw, (float) fh, width);
         RenderSystem.setProjectionMatrix(ortho, VertexSorter.BY_Z);
@@ -335,37 +410,144 @@ public final class BcpSubtitleRenderer {
             textureSize.set((float) texture.width, (float) texture.height);
         }
 
-        RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(SrcFactor.SRC_ALPHA, DstFactor.ONE_MINUS_SRC_ALPHA, SrcFactor.ONE, DstFactor.ONE_MINUS_SRC_ALPHA);
-
         float drawX = (float) (-fw) * placement.anchorX;
         float drawY = (float) (-fh) * placement.anchorY;
 
-        // 渐变矩形（UV 空间）：水平取文本区左右，垂直取文本块上下（v 随排版 y 增大而增大，行 0 在上）
-        float rectU0 = textLeft / totalW;
-        float rectU1 = (textLeft + textAreaW) / totalW;
-        float rectV0 = yy0 / totalH;
-        float rectV1 = (yy0 + (float) h) / totalH;
+        if (blurredTex != null && glowMaskTex != null && glowProgram != null) {
+            // 发光 quad 对齐：主层 (5,5) 对应剪影画布 (P,P) → 发光 quad 左上角 = 主层左上角 − (P−5)·scale
+            float glowDrawX = drawX - (float) (GLOW_PADDING - 5) * scaleX;
+            float glowDrawY = drawY - (float) (GLOW_PADDING - 5) * scaleY;
+            // 渐变矩形按扩边后的剪影画布归一化（剪影画布 UV 与主画布同向）
+            float rectU0 = glowTextLeft / glowTotalW;
+            float rectU1 = (glowTextLeft + textAreaW) / glowTotalW;
+            float rectV0 = glowYY / glowTotalH;
+            float rectV1 = (glowYY + (float) h) / glowTotalH;
 
-        // 1) 向外光晕：先画（衬在主层文字下面）
-        if (glowOutward && glowProgram != null && glowTex != null) {
-            drawGlowPass(batcher, glowProgram, glowTex, alpha, drawX, drawY, glowRangeUnits, 0,
-                glowGradient, glowVertical, glowSingle, glowGrad1, glowGrad2, glowIntensity,
-                rectU0, rectV0, rectU1, rectV1);
-        }
+            // 1) 向外光晕：先画（衬在主层文字下面）
+            if (glowOutward) {
+                drawGlowComposite(batcher, glowProgram, blurredTex, glowMaskTex, alpha,
+                    glowDrawX, glowDrawY, (float) glowQuadW, (float) glowQuadH, 0,
+                    glowGradient, glowVertical, glowSingle, glowGrad1, glowGrad2, glowIntensity,
+                    rectU0, rectV0, rectU1, rectV1);
+            }
 
-        // 2) 主层：BBS 原生离屏文本纹理（此时带阴影参数与 anchor 偏移）
-        batcher.texturedBox(supplier, texture.id, Colors.setA(-1, alpha), drawX, drawY, (float) texture.width, (float) texture.height,
-            0.0F, 0.0F, (float) texture.width, (float) texture.height, texture.width, texture.height);
+            // 2) 主层：BBS 原生离屏文本纹理（此时带阴影参数与 anchor 偏移）
+            batcher.texturedBox(supplier, texture.id, Colors.setA(-1, alpha), drawX, drawY, (float) texture.width, (float) texture.height,
+                0.0F, 0.0F, (float) texture.width, (float) texture.height, texture.width, texture.height);
 
-        // 3) 向内光晕：后画（叠在文字内缘）
-        if (glowInward && glowProgram != null && glowTex != null) {
-            drawGlowPass(batcher, glowProgram, glowTex, alpha, drawX, drawY, glowRangeUnits, 1,
-                glowGradient, glowVertical, glowSingle, glowGrad1, glowGrad2, glowIntensity,
-                rectU0, rectV0, rectU1, rectV1);
+            // 3) 向内柔光：后画（叠在文字内缘）
+            if (glowInward) {
+                drawGlowComposite(batcher, glowProgram, blurredTex, glowMaskTex, alpha,
+                    glowDrawX, glowDrawY, (float) glowQuadW, (float) glowQuadH, 1,
+                    glowGradient, glowVertical, glowSingle, glowGrad1, glowGrad2, glowIntensity,
+                    rectU0, rectV0, rectU1, rectV1);
+            }
+        } else {
+            // 无发光（或发光着色器不可用）：仅主层
+            batcher.texturedBox(supplier, texture.id, Colors.setA(-1, alpha), drawX, drawY, (float) texture.width, (float) texture.height,
+                0.0F, 0.0F, (float) texture.width, (float) texture.height, texture.width, texture.height);
         }
 
         stack.pop();
+    }
+
+    /* ======================================================================
+     *  离屏帧缓冲工具
+     * ====================================================================== */
+
+    /** 只在尺寸变化时重分配纹理（BBS 的 Texture.setSize 每次都会 glTexImage2D），随后绑定并清为全透明黑。 */
+    private static void prepareFramebuffer(Framebuffer framebuffer, int w, int h) {
+        Texture tex = framebuffer.getMainTexture();
+        if (tex.width != w || tex.height != h) {
+            framebuffer.resize(w, h);
+        }
+        RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 0.0F);
+        framebuffer.applyClear();
+    }
+
+    /* ======================================================================
+     *  发光模糊链（降采样 + 可分离高斯）
+     * ====================================================================== */
+
+    /**
+     * 从剪影 A 构建模糊结果 C_ds：
+     * A → D1 → … → A_ds（{@code levels} 级 2× 盒式降采样，每级一个全屏 quad），
+     * 再横高斯（A_ds → B_ds）、纵高斯（B_ds → C_ds），返回 C_ds 的纹理。
+     */
+    private static Texture buildGlowBlurChain(MatrixStack stack, Batcher2D batcher,
+                                              ShaderProgram downsampleProgram, ShaderProgram blurProgram,
+                                              Texture silhouetteTex, int glowW, int glowH,
+                                              int levels, float sigmaX, float sigmaY) {
+        Texture current = silhouetteTex;
+        int curW = glowW;
+        int curH = glowH;
+        int nextWork = 0;
+
+        for (int i = 0; i < levels; i++) {
+            int dstW = Math.max(1, (curW + 1) / 2);
+            int dstH = Math.max(1, (curH + 1) / 2);
+            Framebuffer dst = getGlowWorkFramebuffer(nextWork % GLOW_WORK_BUFFERS);
+            nextWork++;
+
+            RenderSystem.setProjectionMatrix((new Matrix4f()).ortho(0.0F, (float) dstW, 0.0F, (float) dstH, -100.0F, 100.0F), VertexSorter.BY_Z);
+            prepareFramebuffer(dst, dstW, dstH);
+            setVec2Uniform(downsampleProgram.getUniform("TextureSize"), curW, curH);
+            drawFullscreenPass(stack, batcher, downsampleProgram, current, dstW, dstH);
+
+            current = dst.getMainTexture();
+            curW = dstW;
+            curH = dstH;
+        }
+
+        // 降采样后 σ 折算到降采样像素空间（两轴公用同一 DS = 2^levels）
+        float ds = (float) (1 << levels);
+
+        Framebuffer hFb = getGlowWorkFramebuffer(nextWork % GLOW_WORK_BUFFERS);
+        nextWork++;
+        runBlurPass(stack, batcher, blurProgram, current, hFb, curW, curH, 1.0F, 0.0F, sigmaX / ds);
+
+        Framebuffer vFb = getGlowWorkFramebuffer(nextWork % GLOW_WORK_BUFFERS);
+        runBlurPass(stack, batcher, blurProgram, hFb.getMainTexture(), vFb, curW, curH, 0.0F, 1.0F, sigmaY / ds);
+
+        return vFb.getMainTexture();
+    }
+
+    private static void runBlurPass(MatrixStack stack, Batcher2D batcher, ShaderProgram blurProgram,
+                                    Texture src, Framebuffer dst, int w, int h,
+                                    float dirX, float dirY, float sigma) {
+        RenderSystem.setProjectionMatrix((new Matrix4f()).ortho(0.0F, (float) w, 0.0F, (float) h, -100.0F, 100.0F), VertexSorter.BY_Z);
+        prepareFramebuffer(dst, w, h);
+
+        setVec2Uniform(blurProgram.getUniform("TextureSize"), src.width, src.height);
+        net.minecraft.client.gl.GlUniform dir = blurProgram.getUniform("BlurDir");
+        if (dir != null) {
+            dir.set(dirX, dirY);
+        }
+        net.minecraft.client.gl.GlUniform sigmaUniform = blurProgram.getUniform("BlurSigma");
+        if (sigmaUniform != null) {
+            sigmaUniform.set(sigma);
+        }
+
+        drawFullscreenPass(stack, batcher, blurProgram, src, w, h);
+    }
+
+    /** 离屏全屏 pass：着色器以 JSON blend（ONE / ZERO 覆盖写）决定混合，不受全局混合状态影响。 */
+    private static void drawFullscreenPass(MatrixStack stack, Batcher2D batcher, ShaderProgram program,
+                                           Texture src, int dstW, int dstH) {
+        stack.push();
+        stack.loadIdentity();
+        try {
+            batcher.texturedBox(() -> program, src.id, Colors.setA(-1, 1.0F), 0.0F, 0.0F, (float) dstW, (float) dstH,
+                0.0F, 0.0F, (float) src.width, (float) src.height, src.width, src.height);
+        } finally {
+            stack.pop();
+        }
+    }
+
+    private static void setVec2Uniform(net.minecraft.client.gl.GlUniform uniform, int x, int y) {
+        if (uniform != null) {
+            uniform.set((float) x, (float) y);
+        }
     }
 
     /* ======================================================================
@@ -441,7 +623,7 @@ public final class BcpSubtitleRenderer {
         }
     }
 
-    /** 发光剪影：纯白、无阴影、与主文本完全相同的排版坐标（只取 alpha 通道参与模糊）。 */
+    /** 发光剪影：纯白、无阴影、字形排版与主文本一致（在 P 扩边画布坐标系中；只取 alpha 通道参与模糊）。 */
     private static void drawGlowSilhouette(Batcher2D batcher, FontRenderer font, List<String> strings,
                                            float textLeft, float textAreaW, float yy0, int lineHeight) {
         float yy = yy0;
@@ -458,19 +640,24 @@ public final class BcpSubtitleRenderer {
      *  发光合成
      * ====================================================================== */
 
-    private static void drawGlowPass(Batcher2D batcher, ShaderProgram glowProgram, Texture glowTex,
-                                     float alpha, float x, float y, float rangeUnits, int part,
-                                     boolean gradient, boolean vertical, int single, int grad1, int grad2, float intensity,
-                                     float rectU0, float rectV0, float rectU1, float rectV1) {
-        GlUniform color1 = glowProgram.getUniform("GlowColor1");
-        GlUniform color2 = glowProgram.getUniform("GlowColor2");
-        GlUniform gradientUniform = glowProgram.getUniform("GlowGradient");
-        GlUniform verticalUniform = glowProgram.getUniform("GlowVertical");
-        GlUniform partUniform = glowProgram.getUniform("GlowPart");
-        GlUniform strengthUniform = glowProgram.getUniform("GlowStrength");
-        GlUniform rangeUniform = glowProgram.getUniform("GlowRange");
-        GlUniform rectUniform = glowProgram.getUniform("GlowRect");
-        GlUniform sizeUniform = glowProgram.getUniform("TextureSize");
+    /**
+     * 把模糊结果 C_ds 与原始剪影 A 一次性合成到主画面：
+     * {@code Sampler0 = blurredTex（C_ds）}，{@code Sampler1 = silhouetteTex（A）}；
+     * 加法混合由 {@code bcp_subtitles_glow.json} 的 blend（srcRGB=SRC_ALPHA / dstRGB=ONE，
+     * alpha = ONE / ONE_MINUS_SRC_ALPHA）在着色器 bind 时自动生效。
+     */
+    private static void drawGlowComposite(Batcher2D batcher, ShaderProgram glowProgram,
+                                          Texture blurredTex, Texture silhouetteTex,
+                                          float alpha, float x, float y, float w, float h, int part,
+                                          boolean gradient, boolean vertical, int single, int grad1, int grad2, float intensity,
+                                          float rectU0, float rectV0, float rectU1, float rectV1) {
+        net.minecraft.client.gl.GlUniform color1 = glowProgram.getUniform("GlowColor1");
+        net.minecraft.client.gl.GlUniform color2 = glowProgram.getUniform("GlowColor2");
+        net.minecraft.client.gl.GlUniform gradientUniform = glowProgram.getUniform("GlowGradient");
+        net.minecraft.client.gl.GlUniform verticalUniform = glowProgram.getUniform("GlowVertical");
+        net.minecraft.client.gl.GlUniform partUniform = glowProgram.getUniform("GlowPart");
+        net.minecraft.client.gl.GlUniform strengthUniform = glowProgram.getUniform("GlowStrength");
+        net.minecraft.client.gl.GlUniform rectUniform = glowProgram.getUniform("GlowRect");
 
         if (gradient) {
             setUniformColor(color1, grad1);
@@ -491,24 +678,18 @@ public final class BcpSubtitleRenderer {
         if (strengthUniform != null) {
             strengthUniform.set(intensity);
         }
-        if (rangeUniform != null) {
-            rangeUniform.set(rangeUnits);
-        }
         if (rectUniform != null) {
             rectUniform.set(rectU0, rectV0, rectU1, rectV1);
         }
-        if (sizeUniform != null) {
-            sizeUniform.set((float) glowTex.width, (float) glowTex.height);
-        }
 
-        RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(SrcFactor.SRC_ALPHA, DstFactor.ONE_MINUS_SRC_ALPHA, SrcFactor.ONE, DstFactor.ONE_MINUS_SRC_ALPHA);
-        batcher.texturedBox(() -> glowProgram, glowTex.id, Colors.setA(-1, alpha), x, y,
-            (float) glowTex.width, (float) glowTex.height,
-            0.0F, 0.0F, (float) glowTex.width, (float) glowTex.height, glowTex.width, glowTex.height);
+        // 纹理单元 1 = Sampler1（原始剪影）；单元 0（C_ds）由 batcher.texturedBox 内部绑定
+        RenderSystem.setShaderTexture(1, silhouetteTex.id);
+
+        batcher.texturedBox(() -> glowProgram, blurredTex.id, Colors.setA(-1, alpha), x, y, w, h,
+            0.0F, 0.0F, (float) blurredTex.width, (float) blurredTex.height, blurredTex.width, blurredTex.height);
     }
 
-    private static void setUniformColor(GlUniform uniform, int argb) {
+    private static void setUniformColor(net.minecraft.client.gl.GlUniform uniform, int argb) {
         if (uniform == null) {
             return;
         }
