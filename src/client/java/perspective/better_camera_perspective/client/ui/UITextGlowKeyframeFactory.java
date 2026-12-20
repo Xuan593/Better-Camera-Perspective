@@ -107,7 +107,7 @@ public class UITextGlowKeyframeFactory extends UIKeyframeFactory<TextGlowFrame> 
         UILabel intensityLabel = new UILabel(L10n.lang("bbs.ui.camera.panels.subtitle_glow_intensity"), COLOR_TEXT);
         intensityLabel.wh(56, 16);
         this.intensitySlider = new UITrackpad((Double value) -> this.setIntensity(value.floatValue()));
-        this.intensitySlider.limit(0.0D, 1.0D);
+        this.intensitySlider.limit(0.0D); // 仅下限 0，不设上限
         UIElement intensityRow = UI.row(2, 0, 0, intensityLabel, this.intensitySlider);
 
         UILabel rangeLabel = new UILabel(L10n.lang("bbs.ui.camera.panels.subtitle_glow_range"), COLOR_TEXT);

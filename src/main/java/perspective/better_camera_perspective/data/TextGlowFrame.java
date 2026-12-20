@@ -12,8 +12,8 @@ import mchorse.bbs_mod.data.types.MapType;
  *   <li>{@link #gradient} / {@link #single} / {@link #grad1} / {@link #grad2} / {@link #vertical}：
  *       自定义发光色组（单色或双色渐变，渐变方向 水平 / 垂直）；</li>
  *   <li>{@link #glowType}：发光类型 0 = 向外 / 1 = 向内 / 2 = 向外 + 向内；</li>
- *   <li>{@link #intensity}：发光强度 0~1；</li>
- *   <li>{@link #range}：发光范围 1~30（屏幕像素，与 BBS 字幕阴影同坐标系）。</li>
+ *   <li>{@link #intensity}：发光强度 ≥ 0（默认 1，无上限）；</li>
+ *   <li>{@link #range}：发光范围 0~30（屏幕像素，与 BBS 字幕阴影同坐标系）。</li>
  * </ul>
  *
  * 序列化：{@code on} / {@code custom} / {@code gradient} / {@code single} / {@code grad1} / {@code grad2}
@@ -27,7 +27,7 @@ public final class TextGlowFrame {
     public static final int DEFAULT_COLOR = 0xFFFFFFFF;
     public static final float DEFAULT_INTENSITY = 1.0F;
     public static final float DEFAULT_RANGE = 10.0F;
-    public static final float MIN_RANGE = 1.0F;
+    public static final float MIN_RANGE = 0.0F;
     public static final float MAX_RANGE = 30.0F;
 
     public boolean enabled;
@@ -69,8 +69,12 @@ public final class TextGlowFrame {
         return type < TYPE_OUTWARD ? TYPE_OUTWARD : (type > TYPE_BOTH ? TYPE_BOTH : type);
     }
 
+    /** 强度仅保底为 0（不设上限；NaN 归 0）。 */
     public static float clampIntensity(float intensity) {
-        return ColorLerp.clamp(intensity, 0.0F, 1.0F);
+        if (Float.isNaN(intensity)) {
+            return 0.0F;
+        }
+        return Math.max(intensity, 0.0F);
     }
 
     public static float clampRange(float range) {

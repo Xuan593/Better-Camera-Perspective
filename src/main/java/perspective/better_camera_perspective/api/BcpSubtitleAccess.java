@@ -14,7 +14,7 @@ package perspective.better_camera_perspective.api;
  *   <li>文本发光：{@code enabled} 开关、{@code follow} 是否跟随文本颜色、
  *       {@code single}/{@code grad1}/{@code grad2}/{@code gradient}/{@code vertical}
  *       （自定义发光色与渐变）、{@code glowType}（0 向外 / 1 向内 / 2 向外+向内）、
- *       {@code intensity} 强度 0~1、{@code range} 范围 1~30。</li>
+ *       {@code intensity} 强度 ≥ 0（默认 1，无上限）、{@code range} 范围 0~30。</li>
  * </ul>
  *
  * <p>服务端（主源集）不加载客户端 mixin，因此 {@code MultiSubtitleClip#applyClip}

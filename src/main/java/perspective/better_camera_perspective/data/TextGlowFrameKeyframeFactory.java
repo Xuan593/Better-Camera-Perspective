@@ -10,7 +10,7 @@ import mchorse.bbs_mod.utils.keyframes.factories.IKeyframeFactory;
  *
  * 插值：
  * <ul>
- *   <li>{@code intensity} / {@code range} / 颜色：走曲线插值（强度 clamp 0~1、范围 clamp 1~30）；</li>
+ *   <li>{@code intensity} / {@code range} / 颜色：走曲线插值（强度仅下限 0、无上限；范围 clamp 0~30）；</li>
  *   <li>{@code enabled} / {@code custom} / {@code gradient} / {@code vertical} / {@code glowType}：
  *       离散开关，段内按 t 取端值（t &lt; 0.5 取 before，否则取 after）。</li>
  * </ul>

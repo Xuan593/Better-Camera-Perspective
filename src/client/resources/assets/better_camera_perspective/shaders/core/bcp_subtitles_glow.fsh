@@ -10,7 +10,7 @@
  * 发光量：
  *   GlowPart = 0（向外）：glow = blurred；            —— 沿高斯尾部向字形外扩散的柔和光晕；
  *   GlowPart = 1（向内）：glow = (1 - blurred) * mask；—— 仅字形内部、由边缘向内衰减的柔光。
- * 乘 GlowStrength（强度 0~1）并 clamp 到 0~1。
+ * 乘 GlowStrength（强度 ≥ 0，默认 1，无上限；不再封顶 1，越大越亮、光晕越往尾部铺开）。
  *
  * 颜色：GlowGradient = 0 取 GlowColor1；= 1 时在 GlowRect 指定的 UV 矩形（按 P 扩边后的剪影画布归一化）
  * 内做渐变：GlowVertical = 0 水平左→右，= 1 垂直上→下。
@@ -52,7 +52,7 @@ void main()
         glow = (1.0 - blurred) * mask;
     }
 
-    glow = clamp(glow * GlowStrength, 0.0, 1.0);
+    glow = max(glow * GlowStrength, 0.0);
 
     float t = 0.0;
 

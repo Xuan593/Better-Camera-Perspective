@@ -51,7 +51,7 @@ import java.util.function.Supplier;
  *         <li>合成画布对齐：主层 quad 仍在 {@code drawX/drawY}，发光 quad 向左上偏 {@code (P−5)·scale}
  *             使两张画布的「主画布 (5,5)」精确重合；{@code GlowRect} 按扩边后的剪影画布归一化。</li>
  *       </ul>
- *       发光颜色可「跟随文本颜色」（含文本渐变）或自定义单色 / 渐变；强度 0~1、范围 1~30。</li>
+ *       发光颜色可「跟随文本颜色」（含文本渐变）或自定义单色 / 渐变；强度 ≥ 0（默认 1，无上限）、范围 0~30。</li>
  * </ol>
  */
 @Environment(EnvType.CLIENT)
