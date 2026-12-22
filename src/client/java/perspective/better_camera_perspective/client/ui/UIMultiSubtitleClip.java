@@ -226,7 +226,11 @@ public class UIMultiSubtitleClip extends UISubtitleClip {
         if (g < 0 || g >= clip.groupCount()) {
             return;
         }
-        UIContext context = this.getContext();
+        // 关键帧视图嵌入后，本剪辑面板可能已脱离 UI 树；必须从当前可见视图取得上下文。
+        UIContext context = this.keyframes.view.getContext();
+        if (context == null) {
+            context = this.getContext();
+        }
         if (context == null) {
             return;
         }

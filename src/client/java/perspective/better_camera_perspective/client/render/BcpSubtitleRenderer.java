@@ -31,10 +31,10 @@ import java.util.function.Supplier;
 /**
  * 多样字幕增强渲染器（V1.8.1-Alpha，文本发光 = 方案二「真实发光」多趟管线）。
  *
- * <p>当某一帧的字幕列表里存在启用了「文本渐变」或「文本发光」的字幕时，
+ * <p>当某一帧的字幕列表里存在启用了「文本渐变」「文本发光」或具有可见旋转的字幕时，
  * {@code UISubtitleRendererMixin} 会取消 BBS 原生的 {@code UISubtitleRenderer.renderSubtitles}，
- * 改由本类渲染。主体流程与 BBS 2.7 原生渲染完全一致（同一离屏文本帧缓冲、
- * 同一排版坐标、同一变换与阴影参数），仅在两处增强：</p>
+ * 改由本类渲染。主体流程沿用 BBS 2.7 原生渲染（同一离屏文本帧缓冲、
+ * 同一排版坐标与阴影参数），并增强以下能力：</p>
  *
  * <ol>
  *   <li><b>文本颜色渐变</b>：水平逐字取「字中心 x」、垂直逐行取「行中心 y」求比例 t，
@@ -52,6 +52,7 @@ import java.util.function.Supplier;
  *             使两张画布的「主画布 (5,5)」精确重合；{@code GlowRect} 按扩边后的剪影画布归一化。</li>
  *       </ul>
  *       发光颜色可「跟随文本颜色」（含文本渐变）或自定义单色 / 渐变；强度 ≥ 0（默认 1，无上限）、范围 0~30。</li>
+ *   <li><b>变换旋转</b>：按字幕 envelope factor 正向插值，避免正常播放时旋转被重置为零。</li>
  * </ol>
  */
 @Environment(EnvType.CLIENT)
@@ -86,12 +87,15 @@ public final class BcpSubtitleRenderer {
     private BcpSubtitleRenderer() {
     }
 
-    /** 字幕列表中是否有任何字幕需要走增强渲染（渐变或发光）。 */
+    /** 字幕列表中是否有任何字幕需要走增强渲染（渐变、发光或旋转）。 */
     public static boolean needsEnhancedRendering(List<?> subtitles) {
         if (subtitles == null || subtitles.isEmpty()) {
             return false;
         }
         for (Object object : subtitles) {
+            if (object instanceof Subtitle subtitle && hasVisibleRotation(subtitle)) {
+                return true;
+            }
             if (object instanceof BcpSubtitleAccess) {
                 BcpSubtitleAccess ext = (BcpSubtitleAccess) object;
                 if (ext.bcp$isTextGradient() || ext.bcp$isGlow()) {
@@ -100,6 +104,17 @@ public final class BcpSubtitleRenderer {
             }
         }
         return false;
+    }
+
+    /** 旋转也必须走增强路径，确保未开启渐变/发光时同样使用下方修正后的变换插值。 */
+    private static boolean hasVisibleRotation(Subtitle subtitle) {
+        if (subtitle.transform == null) {
+            return false;
+        }
+        org.joml.Quaternionf rotation = subtitle.transform.createRotation();
+        return Math.abs(rotation.x) > 0.000001F
+            || Math.abs(rotation.y) > 0.000001F
+            || Math.abs(rotation.z) > 0.000001F;
     }
 
     /** 主文本离屏帧缓冲（与 BBS 原生一致：GL_NEAREST，保持字形像素清晰）。 */
@@ -408,7 +423,8 @@ public final class BcpSubtitleRenderer {
         subtitle.box.set(x - (float) fw * placement.anchorX, y - (float) fh * placement.anchorY, (float) fw, (float) fh, width);
         RenderSystem.setProjectionMatrix(ortho, VertexSorter.BY_Z);
         Transform transform = new Transform();
-        transform.lerp(subtitle.transform, 1.0F - subtitle.factor);
+        // JOML lerp 的 t=1 才取目标值；正常播放 factor=1，必须直接传 factor，否则旋转等变换会被插回默认值。
+        transform.lerp(subtitle.transform, subtitle.factor);
         stack.push();
         stack.translate(x, y, 0.0F);
         MatrixStackUtils.applyTransform(stack, transform);

@@ -17,10 +17,10 @@ import java.util.List;
  * V1.8.1-Alpha：字幕渲染入口分流。
  *
  * <p>BBS 原生 {@code UISubtitleRenderer.renderSubtitles(stack, batcher, subtitles)} 在 HEAD 处判断：
- * 只要本帧字幕里存在启用了「文本渐变」或「文本发光」的字幕，就取消原方法，
- * 改调 {@link BcpSubtitleRenderer#renderSubtitles}（内部完整保留原生流程，仅对这两项做增强）。</p>
+ * 只要本帧字幕里存在启用了「文本渐变」「文本发光」或具有可见旋转的字幕，就取消原方法，
+ * 改调 {@link BcpSubtitleRenderer#renderSubtitles}（内部保留原生流程并修正旋转插值）。</p>
  *
- * <p>全部字幕均未启用扩展（不渐变、不发光）时直接放行，行为与未安装本模组时完全一致；
+ * <p>全部字幕均未启用扩展且无旋转时直接放行，行为与未安装本模组时完全一致；
  * 两种路径在同一帧内不会并存，因此互斥失败时也不会出现「原生 + 增强」双重渲染。</p>
  */
 @Environment(EnvType.CLIENT)
