@@ -48,6 +48,10 @@ public class SubtitleMixin implements BcpSubtitleAccess {
     private float bcp$glowIntensity = 1.0F;
     @Unique
     private float bcp$glowRange = 10.0F;
+    @Unique
+    private float bcp$glowAngleV = 0.0F;
+    @Unique
+    private float bcp$glowAngleH = 0.0F;
 
     @Override
     public void bcp$setTextGradient(boolean gradient, int grad1, int grad2, boolean vertical) {
@@ -79,7 +83,8 @@ public class SubtitleMixin implements BcpSubtitleAccess {
 
     @Override
     public void bcp$setGlow(boolean enabled, boolean follow, int single, int grad1, int grad2,
-                            boolean gradient, boolean vertical, int glowType, float intensity, float range) {
+                            boolean gradient, boolean vertical, int glowType,
+                            float intensity, float range, float angleV, float angleH) {
         this.bcp$glow = enabled;
         this.bcp$glowFollow = follow;
         this.bcp$glowSingle = single;
@@ -90,6 +95,8 @@ public class SubtitleMixin implements BcpSubtitleAccess {
         this.bcp$glowType = glowType;
         this.bcp$glowIntensity = intensity;
         this.bcp$glowRange = range;
+        this.bcp$glowAngleV = angleV;
+        this.bcp$glowAngleH = angleH;
     }
 
     @Override
@@ -140,5 +147,15 @@ public class SubtitleMixin implements BcpSubtitleAccess {
     @Override
     public float bcp$getGlowRange() {
         return this.bcp$glowRange;
+    }
+
+    @Override
+    public float bcp$getGlowAngleV() {
+        return this.bcp$glowAngleV;
+    }
+
+    @Override
+    public float bcp$getGlowAngleH() {
+        return this.bcp$glowAngleH;
     }
 }

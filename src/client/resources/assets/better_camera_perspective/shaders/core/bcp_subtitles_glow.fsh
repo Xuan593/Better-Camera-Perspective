@@ -28,6 +28,7 @@ uniform float GlowVertical;
 uniform float GlowPart;
 uniform float GlowStrength;
 uniform vec4 GlowRect;
+uniform vec2 GlowShift;
 
 in vec2 texCoord0;
 in vec4 vertexColor;
@@ -36,19 +37,20 @@ out vec4 fragColor;
 
 void main()
 {
-    float blurred = texture(Sampler0, texCoord0).a;
     float mask = texture(Sampler1, texCoord0).a;
 
     float glow;
 
     if (GlowPart < 0.5)
     {
-        /* 向外光晕 */
+        /* 向外光晕：模糊结果沿 -GlowShift 采样 = 屏幕上向 GlowShift 方向平移 */
+        float blurred = texture(Sampler0, texCoord0 - GlowShift).a;
         glow = blurred;
     }
     else
     {
-        /* 向内柔光 */
+        /* 向内柔光：反向采样 → 内侧靠偏移方向一侧的边缘更亮 */
+        float blurred = texture(Sampler0, texCoord0 + GlowShift).a;
         glow = (1.0 - blurred) * mask;
     }
 

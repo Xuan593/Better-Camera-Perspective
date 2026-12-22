@@ -108,5 +108,10 @@
   "bbs.ui.camera.panels.subtitle_glow_inward": "向内发光",
   "bbs.ui.camera.panels.subtitle_glow_inward_outward": "内外都发光",
   "bbs.ui.camera.panels.subtitle_glow_intensity": "发光强度",
-  "bbs.ui.camera.panels.subtitle_glow_range": "发光范围"
+  "bbs.ui.camera.panels.subtitle_glow_range": "发光范围",
+  "bbs.ui.camera.panels.subtitle_glow_angle_vertical": "垂直角度（发光）",
+  "bbs.ui.camera.panels.subtitle_glow_angle_horizontal": "水平角度（发光）",
+  "bcp.subtitle.new_group": "新建组",
+  "bcp.subtitle.group_name": "字幕 %s",
+  "bcp.subtitle.transform_rotation": "旋转"
 }

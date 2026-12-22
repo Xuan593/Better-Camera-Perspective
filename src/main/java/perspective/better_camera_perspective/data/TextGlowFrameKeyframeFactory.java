@@ -10,7 +10,8 @@ import mchorse.bbs_mod.utils.keyframes.factories.IKeyframeFactory;
  *
  * 插值：
  * <ul>
- *   <li>{@code intensity} / {@code range} / 颜色：走曲线插值（强度仅下限 0、无上限；范围 clamp 0~30）；</li>
+ *   <li>{@code intensity} / {@code range} / {@code angleV} / {@code angleH} / 颜色：走曲线插值
+ *       （强度仅下限 0、无上限；范围 clamp 0~30；角度 clamp -180~180）；</li>
  *   <li>{@code enabled} / {@code custom} / {@code gradient} / {@code vertical} / {@code glowType}：
  *       离散开关，段内按 t 取端值（t &lt; 0.5 取 before，否则取 after）。</li>
  * </ul>
@@ -74,7 +75,10 @@ public class TextGlowFrameKeyframeFactory implements IKeyframeFactory<TextGlowFr
         int grad2 = ColorLerp.color(prev.grad2, before.grad2, after.grad2, next.grad2, interp, t);
         float intensity = ColorLerp.scalar(prev.intensity, before.intensity, after.intensity, next.intensity, interp, t);
         float range = ColorLerp.scalar(prev.range, before.range, after.range, next.range, interp, t);
+        float angleV = ColorLerp.scalar(prev.angleV, before.angleV, after.angleV, next.angleV, interp, t);
+        float angleH = ColorLerp.scalar(prev.angleH, before.angleH, after.angleH, next.angleH, interp, t);
 
-        return new TextGlowFrame(enabled, custom, gradient, single, grad1, grad2, vertical, glowType, intensity, range);
+        return new TextGlowFrame(enabled, custom, gradient, single, grad1, grad2, vertical, glowType, intensity, range,
+            TextGlowFrame.clampAngle(angleV), TextGlowFrame.clampAngle(angleH));
     }
 }

@@ -75,5 +75,10 @@
   "bbs.ui.camera.panels.subtitle_glow_inward": "Inward glow",
   "bbs.ui.camera.panels.subtitle_glow_inward_outward": "Inner + outer glow",
   "bbs.ui.camera.panels.subtitle_glow_intensity": "Glow intensity",
-  "bbs.ui.camera.panels.subtitle_glow_range": "Glow range"
+  "bbs.ui.camera.panels.subtitle_glow_range": "Glow range",
+  "bbs.ui.camera.panels.subtitle_glow_angle_vertical": "Vertical angle (glow)",
+  "bbs.ui.camera.panels.subtitle_glow_angle_horizontal": "Horizontal angle (glow)",
+  "bcp.subtitle.new_group": "New group",
+  "bcp.subtitle.group_name": "Subtitle %s",
+  "bcp.subtitle.transform_rotation": "Rotation"
 }

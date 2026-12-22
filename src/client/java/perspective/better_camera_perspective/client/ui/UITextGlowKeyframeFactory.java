@@ -29,8 +29,10 @@ import perspective.better_camera_perspective.data.TextGlowFrame;
  *                    渐变2 [拾色器]
  *                    方向   [水平渐变 / 垂直渐变]
  *   发光类型 [向外发光 / 向内发光 / 内外都发光]
- *   发光强度 [0 ~ 1 滑条]
- *   发光范围 [1 ~ 30 滑条]
+ *   发光强度 [≥ 0 滑条，不设上限]
+ *   发光范围 [0 ~ 30 滑条]
+ *   垂直角度（发光） [-180 ~ 180 滑条]
+ *   水平角度（发光） [-180 ~ 180 滑条]
  * </pre>
  *
  * <p>可见性规则：跟随 → 仅显示「发光色跟随文本颜色」说明行，隐藏整组发光颜色控件；
@@ -56,6 +58,8 @@ public class UITextGlowKeyframeFactory extends UIKeyframeFactory<TextGlowFrame> 
     private final UICirculate typeCycle;
     private final UITrackpad intensitySlider;
     private final UITrackpad rangeSlider;
+    private final UITrackpad angleVSlider;
+    private final UITrackpad angleHSlider;
 
     private boolean refreshing;
 
@@ -116,9 +120,21 @@ public class UITextGlowKeyframeFactory extends UIKeyframeFactory<TextGlowFrame> 
         this.rangeSlider.limit((double) TextGlowFrame.MIN_RANGE, (double) TextGlowFrame.MAX_RANGE);
         UIElement rangeRow = UI.row(2, 0, 0, rangeLabel, this.rangeSlider);
 
+        UILabel angleVLabel = new UILabel(L10n.lang("bbs.ui.camera.panels.subtitle_glow_angle_vertical"), COLOR_TEXT);
+        angleVLabel.wh(56, 16);
+        this.angleVSlider = new UITrackpad((Double value) -> this.setAngleV(value.floatValue()));
+        this.angleVSlider.limit((double) TextGlowFrame.MIN_ANGLE, (double) TextGlowFrame.MAX_ANGLE);
+        UIElement angleVRow = UI.row(2, 0, 0, angleVLabel, this.angleVSlider);
+
+        UILabel angleHLabel = new UILabel(L10n.lang("bbs.ui.camera.panels.subtitle_glow_angle_horizontal"), COLOR_TEXT);
+        angleHLabel.wh(56, 16);
+        this.angleHSlider = new UITrackpad((Double value) -> this.setAngleH(value.floatValue()));
+        this.angleHSlider.limit((double) TextGlowFrame.MIN_ANGLE, (double) TextGlowFrame.MAX_ANGLE);
+        UIElement angleHRow = UI.row(2, 0, 0, angleHLabel, this.angleHSlider);
+
         this.scroll.add(this.enabledToggle, this.customToggle, this.followHint, this.gradientToggle,
             this.singleColor, this.grad1Row, this.grad2Row, this.directionRow,
-            typeRow, intensityRow, rangeRow);
+            typeRow, intensityRow, rangeRow, angleVRow, angleHRow);
         this.refresh();
     }
 
@@ -199,6 +215,18 @@ public class UITextGlowKeyframeFactory extends UIKeyframeFactory<TextGlowFrame> 
         this.write(frame);
     }
 
+    private void setAngleV(float angle) {
+        TextGlowFrame frame = this.frame().copy();
+        frame.angleV = TextGlowFrame.clampAngle(angle);
+        this.write(frame);
+    }
+
+    private void setAngleH(float angle) {
+        TextGlowFrame frame = this.frame().copy();
+        frame.angleH = TextGlowFrame.clampAngle(angle);
+        this.write(frame);
+    }
+
     /** 把当前帧值同步到控件，并按「跟随 / 自定义 / 渐变」切换显示项。 */
     private void refresh() {
         if (this.refreshing) {
@@ -218,6 +246,8 @@ public class UITextGlowKeyframeFactory extends UIKeyframeFactory<TextGlowFrame> 
             this.typeCycle.setValue(frame.glowType);
             this.intensitySlider.setValue(frame.intensity);
             this.rangeSlider.setValue(frame.range);
+            this.angleVSlider.setValue(frame.angleV);
+            this.angleHSlider.setValue(frame.angleH);
 
             boolean custom = frame.custom;
             boolean gradient = custom && frame.gradient;

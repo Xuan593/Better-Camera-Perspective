@@ -68,8 +68,9 @@ public final class BcpSubtitleRenderer {
     /** 降采样/高斯共用的工作帧缓冲数量（ping-pong：降采样逐级写、横纵高斯各落一个）。 */
     private static final int GLOW_WORK_BUFFERS = 3;
 
-    /** 剪影画布四周扩边（单位）：P = ceil(MAX_RANGE) + 2 = 32；光晕可见半径 ≈ range ≤ 30 < P，不裁边。 */
-    private static final int GLOW_PADDING = (int) Math.ceil(TextGlowFrame.MAX_RANGE) + 2;
+    /** 剪影画布四周扩边（单位）：P = ceil(2 × MAX_RANGE) + 2 = 62。
+     *  最大光晕可见半径 ≈ range（≤30）+ 最大方向位移 range（≤30）= 60 ≤ P → 任意 range / 角度组合不裁边。 */
+    private static final int GLOW_PADDING = (int) Math.ceil(TextGlowFrame.MAX_RANGE * 2.0F) + 2;
 
     /** 高斯 σ 换算系数：可见尾部 ≈ 2.4σ ≈ range 屏幕单位。 */
     private static final float SIGMA_FACTOR = 2.4F;
@@ -203,10 +204,14 @@ public final class BcpSubtitleRenderer {
         int glowGrad2;
         float glowIntensity = 1.0F;
         float glowRange = TextGlowFrame.DEFAULT_RANGE;
+        float glowAngleV = TextGlowFrame.DEFAULT_ANGLE;
+        float glowAngleH = TextGlowFrame.DEFAULT_ANGLE;
 
         if (glowRequested) {
             glowIntensity = ext.bcp$getGlowIntensity();
             glowRange = ext.bcp$getGlowRange();
+            glowAngleV = ext.bcp$getGlowAngleV();
+            glowAngleH = ext.bcp$getGlowAngleH();
             if (ext.bcp$isGlowFollow()) {
                 if (useGradient) {
                     // 跟随文本颜色：文本开渐变则发光同为渐变（同两端色、同方向）
@@ -336,6 +341,8 @@ public final class BcpSubtitleRenderer {
         float glowTotalH = 0.0F;
         float glowTextLeft = 0.0F;
         float glowYY = 0.0F;
+        float glowShiftU = 0.0F;
+        float glowShiftV = 0.0F;
 
         if (glowOutward || glowInward) {
             glowProgram = BcpShaders.getGlowProgram();
@@ -353,6 +360,9 @@ public final class BcpSubtitleRenderer {
                 glowTotalH = contentH + 2.0F * padding;
                 glowQuadW = (int) Math.ceil(glowTotalW * scaleX);
                 glowQuadH = (int) Math.ceil(glowTotalH * scaleY);
+                // 角度 → 光晕位移（剪影画布 UV 空间；+u = 屏幕向右，屏幕向下 = v 减小）
+                glowShiftU = glowRange * (glowAngleH / 180.0F) / glowTotalW;
+                glowShiftV = -glowRange * (glowAngleV / 180.0F) / glowTotalH;
 
                 if (glowQuadW <= 0 || glowQuadH <= 0) {
                     glowOutward = false;
@@ -428,7 +438,7 @@ public final class BcpSubtitleRenderer {
                 drawGlowComposite(batcher, glowProgram, blurredTex, glowMaskTex, alpha,
                     glowDrawX, glowDrawY, (float) glowQuadW, (float) glowQuadH, 0,
                     glowGradient, glowVertical, glowSingle, glowGrad1, glowGrad2, glowIntensity,
-                    rectU0, rectV0, rectU1, rectV1);
+                    rectU0, rectV0, rectU1, rectV1, glowShiftU, glowShiftV);
             }
 
             // 2) 主层：BBS 原生离屏文本纹理（此时带阴影参数与 anchor 偏移）
@@ -440,7 +450,7 @@ public final class BcpSubtitleRenderer {
                 drawGlowComposite(batcher, glowProgram, blurredTex, glowMaskTex, alpha,
                     glowDrawX, glowDrawY, (float) glowQuadW, (float) glowQuadH, 1,
                     glowGradient, glowVertical, glowSingle, glowGrad1, glowGrad2, glowIntensity,
-                    rectU0, rectV0, rectU1, rectV1);
+                    rectU0, rectV0, rectU1, rectV1, glowShiftU, glowShiftV);
             }
         } else {
             // 无发光（或发光着色器不可用）：仅主层
@@ -650,7 +660,8 @@ public final class BcpSubtitleRenderer {
                                           Texture blurredTex, Texture silhouetteTex,
                                           float alpha, float x, float y, float w, float h, int part,
                                           boolean gradient, boolean vertical, int single, int grad1, int grad2, float intensity,
-                                          float rectU0, float rectV0, float rectU1, float rectV1) {
+                                          float rectU0, float rectV0, float rectU1, float rectV1,
+                                          float shiftU, float shiftV) {
         net.minecraft.client.gl.GlUniform color1 = glowProgram.getUniform("GlowColor1");
         net.minecraft.client.gl.GlUniform color2 = glowProgram.getUniform("GlowColor2");
         net.minecraft.client.gl.GlUniform gradientUniform = glowProgram.getUniform("GlowGradient");
@@ -658,6 +669,7 @@ public final class BcpSubtitleRenderer {
         net.minecraft.client.gl.GlUniform partUniform = glowProgram.getUniform("GlowPart");
         net.minecraft.client.gl.GlUniform strengthUniform = glowProgram.getUniform("GlowStrength");
         net.minecraft.client.gl.GlUniform rectUniform = glowProgram.getUniform("GlowRect");
+        net.minecraft.client.gl.GlUniform shiftUniform = glowProgram.getUniform("GlowShift");
 
         if (gradient) {
             setUniformColor(color1, grad1);
@@ -680,6 +692,9 @@ public final class BcpSubtitleRenderer {
         }
         if (rectUniform != null) {
             rectUniform.set(rectU0, rectV0, rectU1, rectV1);
+        }
+        if (shiftUniform != null) {
+            shiftUniform.set(shiftU, shiftV);
         }
 
         // 纹理单元 1 = Sampler1（原始剪影）；单元 0（C_ds）由 batcher.texturedBox 内部绑定

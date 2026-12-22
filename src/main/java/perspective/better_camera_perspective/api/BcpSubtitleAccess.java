@@ -36,7 +36,8 @@ public interface BcpSubtitleAccess {
     /* ---------- 文本发光 ---------- */
 
     void bcp$setGlow(boolean enabled, boolean follow, int single, int grad1, int grad2,
-                     boolean gradient, boolean vertical, int glowType, float intensity, float range);
+                     boolean gradient, boolean vertical, int glowType,
+                     float intensity, float range, float angleV, float angleH);
 
     boolean bcp$isGlow();
 
@@ -57,4 +58,8 @@ public interface BcpSubtitleAccess {
     float bcp$getGlowIntensity();
 
     float bcp$getGlowRange();
+
+    float bcp$getGlowAngleV();
+
+    float bcp$getGlowAngleH();
 }
