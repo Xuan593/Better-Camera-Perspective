@@ -19,7 +19,17 @@
     "UIClipsDeselectMixin",
     "StringKeyMixin",
     "SubtitleMixin",
-    "UISubtitleRendererMixin"
+    "UISubtitleRendererMixin",
+    "RunnerCameraControllerMixin",
+    "PlayCameraControllerMixin",
+    "WorldFilmControllerMixin",
+    "BaseFilmControllerMixin",
+    "FilmEditorControllerMixin",
+    "AudioPlaybackAccessor",
+    "AudioClientClipMixin",
+    "PanelVideoExportSessionMixin",
+    "WorldVideoExportSessionMixin",
+    "UIFilmPreviewMixin"
   ],
   "injectors": {
     "defaultRequire": 1

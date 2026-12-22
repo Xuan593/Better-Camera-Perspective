@@ -1,6 +1,7 @@
 {
   "bbs.ui.camera.clips.bbs:multi_tracker": "Multi Tracker",
   "bbs.ui.camera.clips.bbs:multi_subtitle": "Multi Subtitle",
+  "bbs.ui.camera.clips.bbs:timeline_speed": "Timeline Speed",
   "bbs.ui.camera.panels.subtitle_clip_title": "Clip title",
   "bbs.ui.camera.panels.subtitle_text_color": "Text color",
   "bbs.ui.camera.panels.subtitle_bg_color": "Background color",
@@ -85,5 +86,10 @@
   "bcp.subtitle.rename_group": "Rename group",
   "bcp.subtitle.rename_group_hint": "Enter a new group name (leave empty to restore the default \"Subtitle N\")",
   "bcp.subtitle.rename_group_action": "Rename group \"%s\"",
-  "bcp.subtitle.delete_group_action": "Delete group \"%s\""
+  "bcp.subtitle.delete_group_action": "Delete group \"%s\"",
+  "bcp.speed.name": "Speed",
+  "bcp.speed.default_curve": "Default curve",
+  "bcp.speed.content_length": "Content: %s s (%s ticks)",
+  "bcp.speed.output_length": "Estimated output: %s s (%s ticks)",
+  "bcp.speed.range": "Speed range: %s× ~ %s×"
 }

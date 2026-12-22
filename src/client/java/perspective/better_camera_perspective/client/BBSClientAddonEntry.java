@@ -23,6 +23,8 @@ import perspective.better_camera_perspective.client.clips.MultiTrackerClientClip
 import perspective.better_camera_perspective.clips.MultiSubtitleClip;
 import perspective.better_camera_perspective.client.ui.UIMultiSubtitleClip;
 import perspective.better_camera_perspective.client.ui.UIMultiTrackerClip;
+import perspective.better_camera_perspective.client.ui.UITimelineSpeedClip;
+import perspective.better_camera_perspective.clips.TimelineSpeedClip;
 
 /**
  * BBS 附加包客户端入口（fabric.mod.json 的 "bbs-client-addon" 字段）。
@@ -67,6 +69,16 @@ public class BBSClientAddonEntry implements BBSAddonMod {
 
             event.register(MultiSubtitleClip.class, UIMultiSubtitleClip::new);
             LOGGER.info("[BCP] 「多样字幕」UI 面板 (UIMultiSubtitleClip) 注册成功");
+
+            if (factory != null) {
+                factory.register(
+                    Link.bbs(BBSAddonEntry.TIMELINE_SPEED_ID),
+                    TimelineSpeedClip.class,
+                    new ClipFactoryData(Icons.STOPWATCH, BBSAddonEntry.TIMELINE_SPEED_COLOR)
+                );
+            }
+            event.register(TimelineSpeedClip.class, UITimelineSpeedClip::new);
+            LOGGER.info("[BCP] 「时间轴变速」客户端剪辑与 UI 面板注册成功");
         } catch (Exception e) {
             LOGGER.error("[BCP] 客户端剪辑 / UI 面板注册失败", e);
         }
