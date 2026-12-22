@@ -80,5 +80,10 @@
   "bbs.ui.camera.panels.subtitle_glow_angle_horizontal": "Horizontal angle (glow)",
   "bcp.subtitle.new_group": "New group",
   "bcp.subtitle.group_name": "Subtitle %s",
-  "bcp.subtitle.transform_rotation": "Rotation"
+  "bcp.subtitle.transform_rotation": "Rotation",
+  "bcp.subtitle.line_height": "Line height",
+  "bcp.subtitle.rename_group": "Rename group",
+  "bcp.subtitle.rename_group_hint": "Enter a new group name (leave empty to restore the default \"Subtitle N\")",
+  "bcp.subtitle.rename_group_action": "Rename group \"%s\"",
+  "bcp.subtitle.delete_group_action": "Delete group \"%s\""
 }

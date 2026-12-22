@@ -8,6 +8,8 @@ import mchorse.bbs_mod.data.types.BaseType;
 import mchorse.bbs_mod.data.types.ListType;
 import mchorse.bbs_mod.data.types.MapType;
 import mchorse.bbs_mod.resources.Link;
+import mchorse.bbs_mod.settings.values.base.BaseValue;
+import mchorse.bbs_mod.settings.values.core.ValueString;
 import mchorse.bbs_mod.utils.MathUtils;
 import mchorse.bbs_mod.utils.clips.Clip;
 import mchorse.bbs_mod.utils.clips.ClipContext;
@@ -94,6 +96,7 @@ public class MultiSubtitleClip extends SubtitleClip implements SubtitleChannels 
     public final KeyframeChannel<Float> imageScaleChannel = new KeyframeChannel<>("subtitle_image_scale", KeyframeFactories.FLOAT);
 
     /* 多组字幕：组 0（字幕1）留在根上；组 1+（字幕2、3…）存放在此 */
+    public final ValueString rootGroupName = new ValueString("root_group_name", "");
     public final SubtitleGroupList extraGroups = new SubtitleGroupList("subtitle_groups");
 
     /* 额外组渲染缓存（与 extraGroups 同序、按需增长；不参与序列化） */
@@ -126,6 +129,7 @@ public class MultiSubtitleClip extends SubtitleClip implements SubtitleChannels 
         this.add(this.imageLink);
         this.add(this.imageRightChannel);
         this.add(this.imageScaleChannel);
+        this.add(this.rootGroupName);
         this.add(this.extraGroups);
     }
 
@@ -138,13 +142,46 @@ public class MultiSubtitleClip extends SubtitleClip implements SubtitleChannels 
         return g == 0 ? this : this.extraGroups.getAllTyped().get(g - 1);
     }
 
-    /** 组名（存储值）：组 0 恒为 ""；额外组返回 name.get()（可能为 ""，显示时由客户端按序号生成自动名）。 */
+    /** 组名（存储值）：空字符串表示使用客户端按序号生成的自动名。 */
     public String groupName(int g) {
         if (g == 0) {
+            String name = this.rootGroupName.get();
+            return name == null ? "" : name;
+        }
+        if (g < 0 || g > this.extraGroups.getAllTyped().size()) {
             return "";
         }
         String name = this.extraGroups.getAllTyped().get(g - 1).name.get();
         return name == null ? "" : name;
+    }
+
+    /** 重命名组（g==0 为字幕1 / 根组；g>=1 为额外组）；名称留空即恢复默认「字幕 N」。 */
+    public void renameGroup(int g, String name) {
+        if (g < 0 || g >= this.groupCount()) {
+            return;
+        }
+        String clean = name == null ? "" : name.trim();
+        if (g == 0) {
+            BaseValue.edit(this.rootGroupName, value -> value.set(clean));
+        } else {
+            SubtitleGroup group = this.extraGroups.getAllTyped().get(g - 1);
+            BaseValue.edit(group.name, value -> value.set(clean));
+        }
+    }
+
+    /**
+     * 删除一个额外字幕组（字幕1 / 根组不可删除）。
+     * 删除后后续组自然前移并重新按序号生成默认名（例如删除「字幕 2」后再次新建仍为「字幕 2」）。
+     */
+    public boolean removeGroup(int g) {
+        if (g <= 0 || g >= this.groupCount()) {
+            return false;
+        }
+        BaseValue.edit(this.extraGroups, list -> {
+            list.getAllTyped().remove(g - 1);
+            list.sync();
+        });
+        return true;
     }
 
     @Override

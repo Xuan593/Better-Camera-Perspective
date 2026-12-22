@@ -24,6 +24,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import perspective.better_camera_perspective.client.BcpKeyframeProcessing;
 import perspective.better_camera_perspective.client.clips.MultiTrackerClientClip;
+import perspective.better_camera_perspective.client.ui.BcpDopeSheetHit;
+import perspective.better_camera_perspective.client.ui.BcpSubtitleGroupSelection;
 import perspective.better_camera_perspective.data.XyzFrameData;
 import perspective.better_camera_perspective.client.ui.UIMultiTrackerClip;
 
@@ -46,13 +48,42 @@ import java.util.Map;
  */
 @Environment(EnvType.CLIENT)
 @Mixin(UIKeyframeDopeSheet.class)
-public class UIKeyframeDopeSheetMixin {
+public class UIKeyframeDopeSheetMixin implements BcpDopeSheetHit {
     @Shadow
     private UIKeyframes keyframes;
 
     @Shadow
+    private Map<UIKeyframeSheet.Section, Integer> sectionYCache;
+
+    @Shadow
     public UIKeyframeSheet getSheet(int mouseY) {
         return null;
+    }
+
+    @Shadow
+    public int getDopeSheetY() {
+        return 0;
+    }
+
+    @Shadow
+    public double getTrackHeight() {
+        return 0;
+    }
+
+    @Override
+    public String bcp$sectionIdAt(int mouseY) {
+        int localY = mouseY - this.getDopeSheetY();
+        int rowHeight = (int) this.getTrackHeight();
+        if (this.sectionYCache != null) {
+            for (Map.Entry<UIKeyframeSheet.Section, Integer> entry : this.sectionYCache.entrySet()) {
+                int top = entry.getValue();
+                if (localY >= top && localY < top + rowHeight) {
+                    return entry.getKey().id();
+                }
+            }
+        }
+        UIKeyframeSheet sheet = this.getSheet(mouseY);
+        return sheet != null && sheet.section != null ? sheet.section.id() : null;
     }
 
     @Shadow
@@ -86,6 +117,13 @@ public class UIKeyframeDopeSheetMixin {
      */
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void bcp$mouseClicked(UIContext context, CallbackInfoReturnable<Boolean> cir) {
+        if (context.mouseButton == 0 && this.keyframes.area.isInside(context)
+            && context.mouseX <= this.keyframes.area.x + this.keyframes.getLabelWidth()) {
+            String sectionId = this.bcp$sectionIdAt(context.mouseY);
+            if (sectionId != null) {
+                BcpSubtitleGroupSelection.remember((UIKeyframeDopeSheet) (Object) this, sectionId);
+            }
+        }
         if (context.mouseButton != 0) {
             return;
         }

@@ -113,5 +113,10 @@
   "bbs.ui.camera.panels.subtitle_glow_angle_horizontal": "水平角度（发光）",
   "bcp.subtitle.new_group": "新建组",
   "bcp.subtitle.group_name": "字幕 %s",
-  "bcp.subtitle.transform_rotation": "旋转"
+  "bcp.subtitle.transform_rotation": "旋转",
+  "bcp.subtitle.line_height": "行高",
+  "bcp.subtitle.rename_group": "组重命名",
+  "bcp.subtitle.rename_group_hint": "输入新的组名称（留空恢复默认「字幕 N」）",
+  "bcp.subtitle.rename_group_action": "重命名组「%s」",
+  "bcp.subtitle.delete_group_action": "删除组「%s」"
 }
