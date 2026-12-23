@@ -108,7 +108,19 @@ public final class BcpSceneClock {
         if (shaderCounter >= 3600.0F) {
             shaderCounter %= 3600.0F;
         }
+        // 若本入口晚于 Iris，立即供本帧 uniform 使用；若早于 Iris，则由
+        // IrisSystemTimeSceneMixin 在 Timer.beginFrame 返回后再次同步。
         IrisBridge.writePhase(shaderCounter);
+    }
+
+    /**
+     * Iris {@code SystemTimeUniforms.Timer.beginFrame(long)} 返回后调用。
+     * 不推进相位、不消费剪辑倍率，只撤销 Iris 本帧对真实时间的重新累加。
+     */
+    public static void onIrisTimerUpdated() {
+        if (engaged) {
+            IrisBridge.writePhase(shaderCounter);
+        }
     }
 
     private static double clampDelta(double value) {

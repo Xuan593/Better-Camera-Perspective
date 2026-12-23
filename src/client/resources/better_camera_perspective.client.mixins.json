@@ -21,6 +21,7 @@
     "SubtitleMixin",
     "UISubtitleRendererMixin",
     "WorldRendererSceneTimeMixin",
+    "IrisSystemTimeSceneMixin",
     "ParticleManagerSceneTimeMixin"
   ],
   "injectors": {
