@@ -29,7 +29,9 @@
     "AudioClientClipMixin",
     "PanelVideoExportSessionMixin",
     "WorldVideoExportSessionMixin",
-    "UIFilmPreviewMixin"
+    "UIFilmPreviewMixin",
+    "WorldRendererSceneTimeMixin",
+    "ParticleManagerSceneTimeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

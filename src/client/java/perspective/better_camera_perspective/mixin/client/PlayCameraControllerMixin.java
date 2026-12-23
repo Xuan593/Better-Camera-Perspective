@@ -5,6 +5,7 @@ import mchorse.bbs_mod.camera.controller.CameraWorkCameraController;
 import mchorse.bbs_mod.camera.controller.PlayCameraController;
 import mchorse.bbs_mod.utils.clips.Clips;
 import net.fabricmc.api.EnvType;
+import net.minecraft.client.MinecraftClient;
 import net.fabricmc.api.Environment;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -12,6 +13,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import perspective.better_camera_perspective.client.time.BcpSceneClock;
 import perspective.better_camera_perspective.client.time.BcpWarpedClock;
 import perspective.better_camera_perspective.time.BcpTimeWarp;
 
@@ -70,6 +72,7 @@ public abstract class PlayCameraControllerMixin extends CameraWorkCameraControll
         this.bcp$refresh();
         if (this.bcp$warped) {
             double source = this.bcp$sourceAt(transition);
+            BcpSceneClock.report(this.bcp$getClips(), source, !MinecraftClient.getInstance().isPaused());
             this.apply(camera, BcpTimeWarp.srcTick(source), BcpTimeWarp.srcFrac(source));
             ci.cancel();
         }

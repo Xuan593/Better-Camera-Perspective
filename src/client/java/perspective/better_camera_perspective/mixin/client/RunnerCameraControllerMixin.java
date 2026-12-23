@@ -7,6 +7,7 @@ import mchorse.bbs_mod.camera.data.Position;
 import mchorse.bbs_mod.ui.film.UIFilmPanel;
 import mchorse.bbs_mod.utils.clips.Clips;
 import net.fabricmc.api.EnvType;
+import net.minecraft.client.MinecraftClient;
 import net.fabricmc.api.Environment;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -15,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import perspective.better_camera_perspective.client.time.BcpSceneClock;
 import perspective.better_camera_perspective.client.time.BcpWarpedClock;
 import perspective.better_camera_perspective.time.BcpTimeWarp;
 
@@ -85,9 +87,12 @@ public abstract class RunnerCameraControllerMixin extends CameraWorkCameraContro
         this.lastTransition = transition;
         if (this.manual != null) {
             this.manual.apply(camera);
+            BcpSceneClock.report(this.bcp$getClips(), this.bcp$getSourcePosition(), false);
         } else if (this.context.clips != null) {
             boolean free = this.panel.getController().getPovMode() == 1;
             double source = this.bcp$sourceAt(this.getTransition(transition));
+            BcpSceneClock.report(this.bcp$getClips(), source,
+                this.context.playing && !MinecraftClient.getInstance().isPaused());
             this.apply(free ? null : camera, BcpTimeWarp.srcTick(source), BcpTimeWarp.srcFrac(source));
         }
         this.panel.getController().handleCamera(camera, transition);

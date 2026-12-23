@@ -11,6 +11,7 @@ import mchorse.bbs_mod.utils.clips.Clip;
 import mchorse.bbs_mod.utils.clips.Clips;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -19,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import perspective.better_camera_perspective.client.time.BcpSceneClock;
 import perspective.better_camera_perspective.client.time.BcpWarpedClock;
 import perspective.better_camera_perspective.time.BcpTimeWarp;
 
@@ -117,6 +119,8 @@ public abstract class WorldFilmControllerMixin extends BaseFilmController implem
 
         super.render(renderContext);
         double source = this.bcp$sourceAt(renderContext.tickDelta());
+        BcpSceneClock.report(this.bcp$getClips(), source,
+            !this.paused && this.tick < this.duration && !MinecraftClient.getInstance().isPaused());
         int ticks = Math.max(0, BcpTimeWarp.srcTick(source));
         float transition = (float) Math.max(0.0D, source - ticks);
         List<Clip> clips = this.context.clips.getClips(ticks);
