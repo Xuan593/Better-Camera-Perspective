@@ -9,23 +9,27 @@ import mchorse.bbs_mod.utils.clips.ClipContext;
 import mchorse.bbs_mod.utils.keyframes.Keyframe;
 import mchorse.bbs_mod.utils.keyframes.KeyframeChannel;
 import mchorse.bbs_mod.utils.keyframes.factories.KeyframeFactories;
+import perspective.better_camera_perspective.time.BcpSceneSpeedSink;
 
 /**
- * 时间轴变速导演剪辑。
+ * 「场景变速」剪辑（V1.9-Alpha）。
  *
- * <p>剪辑自身不贡献相机位姿；它只在源时间轴上保存一条速度曲线。
- * 实际播放/导出时间重映射由 {@code perspective.better_camera_perspective.time.BcpTimeWarp}
- * 在各求值入口统一完成。</p>
+ * <p>它不重映射影片时间轴、不改相机位姿，只是在自身区间内按关键帧曲线把「场景因素倍率」
+ * 写入 {@link BcpSceneSpeedSink}：雨雪下落、云层、普通粒子、雨溅节奏与光影植被风摆
+ * （Iris {@code frameTimeCounter}）由客户端 {@code BcpSceneClock} 按该倍率推进相位。
+ * 镜头、字幕、音频与成品时长保持原样。</p>
+ *
+ * <p>语义：0× = 定格，0.5× = 半速，1× = 原速，2× = 两倍速（上限 8×）。</p>
  */
-public class TimelineSpeedClip extends CameraClip {
-    public static final String CHANNEL_ID = "timeline_speed";
-    public static final float MIN_SPEED = 0.1F;
+public class SceneSpeedClip extends CameraClip {
+    public static final String CHANNEL_ID = "scene_speed";
+    public static final float MIN_SPEED = 0.0F;
     public static final float MAX_SPEED = 8.0F;
     public static final float DEFAULT_SPEED = 1.0F;
 
     public final KeyframeChannel<Float> speed = new KeyframeChannel<>(CHANNEL_ID, KeyframeFactories.FLOAT);
 
-    public TimelineSpeedClip() {
+    public SceneSpeedClip() {
         this.add(this.speed);
     }
 
@@ -36,7 +40,7 @@ public class TimelineSpeedClip extends CameraClip {
         return Math.max(MIN_SPEED, Math.min(MAX_SPEED, value));
     }
 
-    /** 求相对剪辑起点 rt 处的速度；空曲线、空值和 NaN 均回退原速。 */
+    /** 求相对剪辑起点 rt 处的场景倍率；空曲线、空值和 NaN 均回退原速。 */
     public float speedAtRelative(float rt) {
         if (this.speed.isEmpty()) {
             return DEFAULT_SPEED;
@@ -67,15 +71,24 @@ public class TimelineSpeedClip extends CameraClip {
             : new float[]{min, max};
     }
 
-    /** 纯导演剪辑：不写 position，也不写 clipData。 */
+    /** 伪装属性写入：不写 position，也不写 clipData。 */
     @Override
     protected void applyClip(ClipContext context, Position position) {
-        // Intentionally empty.
+        float s = this.speedAtRelative(context.relativeTick + context.transition);
+        BcpSceneSpeedSink.speed = s;
+    }
+
+    /** 编辑器播放头停在所选剪辑末尾时 BBS 会调用 applyLast；停用的剪辑不得写入倍率。 */
+    @Override
+    public void applyLast(ClipContext context, Position position) {
+        if (this.enabled.get()) {
+            super.applyLast(context, position);
+        }
     }
 
     @Override
     protected Clip create() {
-        return new TimelineSpeedClip();
+        return new SceneSpeedClip();
     }
 
     /**
@@ -85,7 +98,7 @@ public class TimelineSpeedClip extends CameraClip {
     @Override
     protected void breakDownClip(Clip original, int offset) {
         super.breakDownClip(original, offset);
-        if (!(original instanceof TimelineSpeedClip left)) {
+        if (!(original instanceof SceneSpeedClip left)) {
             return;
         }
 
@@ -106,7 +119,6 @@ public class TimelineSpeedClip extends CameraClip {
             this.speed.insert(rightDuration, rightEndSpeed);
             removeOutside(this.speed, 0.0F, rightDuration);
         }
-
     }
 
     private static void removeOutside(KeyframeChannel<Float> channel, float min, float max) {

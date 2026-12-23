@@ -39,8 +39,8 @@ public class BcpKeyframeFactories {
         PROPERTIES.put("subtitle_text_color", (kf, ed) -> new UITextColorKeyframeFactory(kf, ed));
         // 多样字幕文本发光轨：开关 / 跟随或自定义颜色与渐变 / 发光类型 / 强度 / 范围帧值面板（V1.8.1-Alpha）
         PROPERTIES.put("subtitle_text_glow", (kf, ed) -> new UITextGlowKeyframeFactory(kf, ed));
-        // 时间轴变速：0.1~8.0 数值框 + 快捷倍率（V1.9-Alpha）
-        PROPERTIES.put("timeline_speed", (kf, ed) -> new UISpeedKeyframeFactory(kf, ed));
+        // 场景变速：0.0~8.0 数值框 + 快捷倍率（V1.9-Alpha）
+        PROPERTIES.put("scene_speed", (kf, ed) -> new UISceneSpeedKeyframeFactory(kf, ed));
     }
 
     public static UIKeyframeFactory.IUIKeyframeFactoryFactory get(String name) {

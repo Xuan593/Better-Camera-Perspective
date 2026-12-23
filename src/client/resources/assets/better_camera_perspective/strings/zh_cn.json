@@ -1,7 +1,7 @@
 {
   "bbs.ui.camera.clips.bbs:multi_tracker": "多样追踪",
   "bbs.ui.camera.clips.bbs:multi_subtitle": "多样字幕",
-  "bbs.ui.camera.clips.bbs:timeline_speed": "时间轴变速",
+  "bbs.ui.camera.clips.bbs:scene_speed": "场景变速",
   "bbs.ui.camera.panels.subtitle_clip_title": "剪辑标题",
   "bbs.ui.camera.panels.subtitle_text_color": "文本颜色",
   "bbs.ui.camera.panels.subtitle_bg_color": "背景颜色",
@@ -120,9 +120,10 @@
   "bcp.subtitle.rename_group_hint": "输入新的组名称（留空恢复默认「字幕 N」）",
   "bcp.subtitle.rename_group_action": "重命名组「%s」",
   "bcp.subtitle.delete_group_action": "删除组「%s」",
-  "bcp.speed.name": "速度",
-  "bcp.speed.default_curve": "默认曲线",
-  "bcp.speed.content_length": "内容长度：%s 秒（%s tick）",
-  "bcp.speed.output_length": "预计输出：%s 秒（%s tick）",
-  "bcp.speed.range": "速度范围：%s× ~ %s×"
+  "bcp.scene_speed.name": "场景变速",
+  "bcp.scene_speed.channel": "场景速度",
+  "bcp.scene_speed.edit": "场景速度",
+  "bcp.scene_speed.default_curve": "默认曲线",
+  "bcp.scene_speed.range": "速度范围：%s× ~ %s×",
+  "bcp.scene_speed.hint": "0× = 定格 · 1× = 原速 · 8× = 最快（仅作用于雨雪、云层、粒子与植被风摆，不改镜头与影片时长）"
 }

@@ -21,10 +21,10 @@ import org.slf4j.LoggerFactory;
 import perspective.better_camera_perspective.BBSAddonEntry;
 import perspective.better_camera_perspective.client.clips.MultiTrackerClientClip;
 import perspective.better_camera_perspective.clips.MultiSubtitleClip;
+import perspective.better_camera_perspective.clips.SceneSpeedClip;
 import perspective.better_camera_perspective.client.ui.UIMultiSubtitleClip;
 import perspective.better_camera_perspective.client.ui.UIMultiTrackerClip;
-import perspective.better_camera_perspective.client.ui.UITimelineSpeedClip;
-import perspective.better_camera_perspective.clips.TimelineSpeedClip;
+import perspective.better_camera_perspective.client.ui.UISceneSpeedClip;
 
 /**
  * BBS 附加包客户端入口（fabric.mod.json 的 "bbs-client-addon" 字段）。
@@ -72,13 +72,15 @@ public class BBSClientAddonEntry implements BBSAddonMod {
 
             if (factory != null) {
                 factory.register(
-                    Link.bbs(BBSAddonEntry.TIMELINE_SPEED_ID),
-                    TimelineSpeedClip.class,
-                    new ClipFactoryData(Icons.STOPWATCH, BBSAddonEntry.TIMELINE_SPEED_COLOR)
+                    Link.bbs(BBSAddonEntry.SCENE_SPEED_ID),
+                    SceneSpeedClip.class,
+                    new ClipFactoryData(Icons.STOPWATCH, BBSAddonEntry.SCENE_SPEED_COLOR)
                 );
+                LOGGER.info("[BCP] 「场景变速」客户端剪辑类 (SceneSpeedClip) 注册成功");
             }
-            event.register(TimelineSpeedClip.class, UITimelineSpeedClip::new);
-            LOGGER.info("[BCP] 「时间轴变速」客户端剪辑与 UI 面板注册成功");
+
+            event.register(SceneSpeedClip.class, UISceneSpeedClip::new);
+            LOGGER.info("[BCP] 「场景变速」UI 面板 (UISceneSpeedClip) 注册成功");
         } catch (Exception e) {
             LOGGER.error("[BCP] 客户端剪辑 / UI 面板注册失败", e);
         }

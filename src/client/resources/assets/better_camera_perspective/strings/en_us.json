@@ -1,7 +1,7 @@
 {
   "bbs.ui.camera.clips.bbs:multi_tracker": "Multi Tracker",
   "bbs.ui.camera.clips.bbs:multi_subtitle": "Multi Subtitle",
-  "bbs.ui.camera.clips.bbs:timeline_speed": "Timeline Speed",
+  "bbs.ui.camera.clips.bbs:scene_speed": "Scene Speed",
   "bbs.ui.camera.panels.subtitle_clip_title": "Clip title",
   "bbs.ui.camera.panels.subtitle_text_color": "Text color",
   "bbs.ui.camera.panels.subtitle_bg_color": "Background color",
@@ -87,9 +87,10 @@
   "bcp.subtitle.rename_group_hint": "Enter a new group name (leave empty to restore the default \"Subtitle N\")",
   "bcp.subtitle.rename_group_action": "Rename group \"%s\"",
   "bcp.subtitle.delete_group_action": "Delete group \"%s\"",
-  "bcp.speed.name": "Speed",
-  "bcp.speed.default_curve": "Default curve",
-  "bcp.speed.content_length": "Content: %s s (%s ticks)",
-  "bcp.speed.output_length": "Estimated output: %s s (%s ticks)",
-  "bcp.speed.range": "Speed range: %s× ~ %s×"
+  "bcp.scene_speed.name": "Scene Speed",
+  "bcp.scene_speed.channel": "Scene speed",
+  "bcp.scene_speed.edit": "Scene speed",
+  "bcp.scene_speed.default_curve": "Default curve",
+  "bcp.scene_speed.range": "Speed range: %s× ~ %s×",
+  "bcp.scene_speed.hint": "0× = freeze · 1× = normal · 8× = fastest (affects rain/snow, clouds, particles and vegetation sway only; camera and film duration are unchanged)"
 }

@@ -14,7 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import perspective.better_camera_perspective.clips.MultiSubtitleClip;
 import perspective.better_camera_perspective.clips.MultiTrackerClip;
-import perspective.better_camera_perspective.clips.TimelineSpeedClip;
+import perspective.better_camera_perspective.clips.SceneSpeedClip;
 import perspective.better_camera_perspective.data.XyzFrameDataKeyframeFactory;
 import perspective.better_camera_perspective.data.PhaseFrameDataKeyframeFactory;
 import perspective.better_camera_perspective.data.TextColorFrameKeyframeFactory;
@@ -31,8 +31,8 @@ public class BBSAddonEntry implements BBSAddonMod {
     public static final String MULTI_TRACKER_ICON_COLOR_HEX = "0xFFB74D";
     public static final String MULTI_SUBTITLE_ID = "multi_subtitle";
     public static final String MULTI_SUBTITLE_ICON_COLOR_HEX = "0xFF4DD0E1";
-    public static final String TIMELINE_SPEED_ID = "timeline_speed";
-    public static final int TIMELINE_SPEED_COLOR = 0xFF9575CD;
+    public static final String SCENE_SPEED_ID = "scene_speed";
+    public static final int SCENE_SPEED_COLOR = 0xFF4DB6AC;
 
     private static final Logger LOGGER = LoggerFactory.getLogger("better_camera_perspective");
 
@@ -80,11 +80,11 @@ public class BBSAddonEntry implements BBSAddonMod {
             LOGGER.info("[BCP] 「多样字幕」剪辑 (MultiSubtitleClip) 服务端注册成功");
 
             factory.register(
-                Link.bbs(TIMELINE_SPEED_ID),
-                TimelineSpeedClip.class,
-                new ClipFactoryData(Icons.STOPWATCH, TIMELINE_SPEED_COLOR)
+                Link.bbs(SCENE_SPEED_ID),
+                SceneSpeedClip.class,
+                new ClipFactoryData(Icons.STOPWATCH, SCENE_SPEED_COLOR)
             );
-            LOGGER.info("[BCP] 「时间轴变速」剪辑 (TimelineSpeedClip) 服务端注册成功");
+            LOGGER.info("[BCP] 「场景变速」剪辑 (SceneSpeedClip) 服务端注册成功");
         } catch (Exception e) {
             LOGGER.error("[BCP] 注册「多样追踪」剪辑失败", e);
         }

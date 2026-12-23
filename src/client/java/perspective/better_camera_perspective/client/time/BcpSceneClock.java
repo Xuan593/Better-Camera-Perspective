@@ -5,41 +5,38 @@ import java.lang.reflect.Method;
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.utils.VideoRecorder;
-import mchorse.bbs_mod.utils.clips.Clips;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import perspective.better_camera_perspective.time.BcpTimeWarp;
+import perspective.better_camera_perspective.time.BcpSceneSpeedSink;
 
 /**
- * 场景虚拟时钟：只推进场景时间相位，不改变游戏 tick 次数。
+ * 场景虚拟时钟（倍率积分器，V1.9-Alpha）。
  *
- * <p>雨雪、云层、Iris 风场、普通粒子、雨溅共用同一连续相位。激活时按源时间
- * 推进，非激活时按原版 tickDelta 自然流动；进入、退出、seek 均不瞬移。</p>
+ * <p>它不改 Minecraft 游戏 tick，也不重映射影片时间轴；只维护一条连续的「场景相位」
+ * {@code sceneTicks}（单位：原版 tick）。每帧按
+ * {@code dt = clamp(ΔworldTicks) × scene_speed} 推进，其中 {@code scene_speed} 由
+ * 「场景变速」剪辑经 {@link BcpSceneSpeedSink} 写入（读后立即归 1×）。</p>
+ *
+ * <p>雨雪下落、云层、普通粒子、雨溅节奏与光影植被风摆（Iris {@code frameTimeCounter}）
+ * 共用这一条相位：倍率 0 定格、0.5 半速、2 两倍速。从未出现过非 1× 倍率的会话
+ * 走 fast-path，不写字段也不写 uniform，与未安装本功能完全一致；一旦接管就持续用
+ * 连续相位积分，退出剪辑后倍率自然回 1×，相位连续不跳变。</p>
  */
 @Environment(EnvType.CLIENT)
 public final class BcpSceneClock {
-    /** false：普通暂停/停止时场景按原版常速流动；true：激活期暂停时冻结场景。 */
-    public static final boolean FREEZE_ON_PAUSE = false;
-    public static final boolean SYNC_CLOUDS = true;
+    public static final float MIN_SPEED = 0.0F;
+    public static final float MAX_SPEED = 8.0F;
+    public static final float DEFAULT_SPEED = 1.0F;
     public static final int MAX_PARTICLE_STEPS_PER_FRAME = 16;
     /** 2^24，同时是 32 与 512 的倍数，保证雨雪格点索引回绕连续。 */
     public static final long WRAP_MOD = 16_777_216L;
 
-    private static boolean active;
-    private static boolean weatherDriving;
+    /** 是否已接管场景相位（一旦出现过非 1× 倍率即为 true，之后保持连续积分）。 */
+    private static boolean engaged;
+    private static boolean phaseInitialized;
     private static double sceneTicks;
     private static float shaderCounter;
-
-    private static Clips reportedClips;
-    private static boolean reportedClipsValid;
-    private static double reportedSource;
-    private static boolean reportedPlaying;
-    private static long reportedAtRenderSeq = Long.MIN_VALUE;
-    private static long renderSeq;
-    private static double prevSource;
     private static double prevVanillaPhase;
-    private static boolean phaseInitialized;
     private static long lastFrameToken = Long.MIN_VALUE;
 
     private static long lastSplashSceneInt = Long.MIN_VALUE;
@@ -48,79 +45,70 @@ public final class BcpSceneClock {
     private BcpSceneClock() {
     }
 
-    /** 各播放控制器在自身 source 求值后上报心跳。 */
-    public static void report(Clips clips, double source, boolean playing) {
-        reportedClips = clips;
-        reportedClipsValid = BcpTimeWarp.hasSpeedClips(clips);
-        reportedSource = Double.isFinite(source) ? source : 0.0D;
-        reportedPlaying = playing;
-        reportedAtRenderSeq = renderSeq;
+    /**
+     * 读取并清空本帧「场景变速」剪辑写入的倍率；NaN 或越界值安全限幅。
+     * 重置后若剪辑不再写入，下一帧即回落 1×。
+     */
+    public static float consumeSpeed() {
+        float value = BcpSceneSpeedSink.speed;
+        BcpSceneSpeedSink.speed = DEFAULT_SPEED;
+        if (Float.isNaN(value)) {
+            return DEFAULT_SPEED;
+        }
+        return Math.max(MIN_SPEED, Math.min(MAX_SPEED, value));
     }
 
-    /** WorldRenderer.render HEAD，每帧调用一次。 */
+    /** WorldRenderer.render HEAD，每帧调用一次（frameToken 为当帧 nanoTime，同帧去重）。 */
     public static void onWorldRender(int worldTicks, float tickDelta, long frameToken) {
         if (frameToken == lastFrameToken) {
             return;
         }
         lastFrameToken = frameToken;
-        ++renderSeq;
 
         VideoRecorder recorder = BBSModClient.getVideoRecorder();
         if (recorder != null && recorder.isRecording() && !BBSRendering.canRender) {
-            // 录制等待帧不积分、不写 uniform；保留 prevSource，真实输出帧补完整源差分。
+            // 录制等待帧：不积分、不写 uniform、不消费 sink（保留到真实输出帧）。
             return;
         }
 
         double nowVanilla = worldTicks + (double) tickDelta;
-        double dv;
+        double dv = 0.0D;
         if (!phaseInitialized) {
-            sceneTicks = nowVanilla;
-            dv = 0.0D;
             phaseInitialized = true;
+            sceneTicks = nowVanilla;
         } else {
-            dv = clampDelta(nowVanilla - prevVanillaPhase);
+            double raw = nowVanilla - prevVanillaPhase;
+            if (raw < -1.0D || raw > 400.0D) {
+                // 世界切换 / ticks 被重置：连续相位失去参照，重新锚定到原版。
+                sceneTicks = nowVanilla;
+                if (engaged) {
+                    shaderCounter = IrisBridge.readFrameTimeCounterOrDefault(shaderCounter);
+                }
+            } else {
+                dv = clampDelta(raw);
+            }
         }
         prevVanillaPhase = nowVanilla;
 
-        boolean sessionAlive = reportedClipsValid && reportedClips != null
-            && renderSeq - reportedAtRenderSeq >= 0L
-            && renderSeq - reportedAtRenderSeq <= 2L;
-        boolean mcPaused = MinecraftClient.getInstance().isPaused();
-        boolean freezeHold = FREEZE_ON_PAUSE && active && sessionAlive && (mcPaused || !reportedPlaying);
-        boolean nowActive = (sessionAlive && reportedPlaying && !mcPaused) || freezeHold;
-        double dt = 0.0D;
-
-        if (active) {
-            if (nowActive) {
-                dt = freezeHold ? 0.0D : clampDelta(reportedSource - prevSource);
+        float speed = consumeSpeed();
+        if (!engaged) {
+            if (speed == DEFAULT_SPEED) {
+                // fast-path：从未出现过非 1× 倍率，场景相位严格等于原版。
+                sceneTicks = nowVanilla;
+                return;
             }
-        } else if (nowActive) {
-            // 上升沿首帧不跳相，Iris 当前值即风相位起点。
-            dt = 0.0D;
-            IrisBridge.writePhase(IrisBridge.readFrameTimeCounterOrDefault(shaderCounter));
-        } else {
-            sceneTicks += dv;
-        }
-
-        if (nowActive && active) {
-            sceneTicks += dt;
-            shaderCounter += (float) (dt / 20.0D);
-            if (shaderCounter >= 3600.0F) {
-                shaderCounter %= 3600.0F;
-            }
-            IrisBridge.writePhase(shaderCounter);
-        } else if (nowActive) {
+            engaged = true;
+            // 上升沿：风相位继承 Iris 当前值，避免植被跳相。
             shaderCounter = IrisBridge.readFrameTimeCounterOrDefault(shaderCounter);
         }
-        // 下降沿不再推进，Iris 从最后写入值继续自然累加。
 
-        active = nowActive;
-        // 一旦接管过雨雪 / 云层就保持连续相位；非激活仅恢复 dv，不能切回裸 ticks 造成跳相。
-        weatherDriving = active || weatherDriving;
-        if (!active) {
-            shaderCounter = IrisBridge.readFrameTimeCounterOrDefault(shaderCounter);
+        double dt = dv * (double) speed;
+        sceneTicks += dt;
+        shaderCounter += (float) (dt / 20.0D);
+        if (shaderCounter >= 3600.0F) {
+            shaderCounter %= 3600.0F;
         }
-        prevSource = reportedSource;
+        IrisBridge.writePhase(shaderCounter);
     }
 
     private static double clampDelta(double value) {
@@ -130,12 +118,14 @@ public final class BcpSceneClock {
         return Math.min(value, 64.0D);
     }
 
+    /** 是否已进入场景相位接管态（粒子计时、雨溅门控用）。 */
     public static boolean isActive() {
-        return active;
+        return engaged;
     }
 
-    public static boolean shouldDriveWeatherPhase() {
-        return weatherDriving;
+    /** 渲染端是否应把 WorldRenderer.ticks 伪装为场景整数 tick。 */
+    public static boolean shouldSpoofTicks() {
+        return engaged;
     }
 
     public static double sceneTicks() {
@@ -155,7 +145,7 @@ public final class BcpSceneClock {
         return (int) (Math.floor(sceneTicks) % WRAP_MOD);
     }
 
-    /** 雨溅每次游戏 tick 调用；每个场景整数 tick 至多放行一次。 */
+    /** 雨溅每次客户端 tick 调用；每个场景整数 tick 至多放行一次。 */
     public static boolean consumeSplashPermission() {
         long now = (long) Math.floor(sceneTicks);
         if (!hasSplashBaseline) {
